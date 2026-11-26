@@ -13,6 +13,9 @@ s'approprier un jeu de données réel, choisir un angle et un commanditaire, pui
 Le sujet original (en anglais) est dans [`docs/Final_Project_Stack_Overflow.pdf`](docs/Final_Project_Stack_Overflow.pdf),
 et résumé en français dans [`docs/sujet.md`](docs/sujet.md).
 
+Nouveau sur Git, GitHub ou les agents IA ? Commence par le guide
+[Utilisation des agents IA dans GitHub](docs/utilisation-agents-ia-github.md).
+
 - **Thème** : *À compléter* (IA, Travail, Salaires ou Technologies)
 - **Commanditaire** : *À compléter*
 - **Message du tableau de bord principal** : *À compléter*
@@ -68,6 +71,7 @@ Proposition de départ, à ajuster quand l'architecture sera arrêtée :
 ├── docs/
 │   ├── Final_Project_Stack_Overflow.pdf  # Sujet original (anglais)
 │   ├── sujet.md            # Synthèse du sujet en français
+│   ├── utilisation-agents-ia-github.md  # Guide Git, GitHub et agents IA pour débutants
 │   ├── ARCHITECTURE.md     # Architecture technique (à rédiger)
 │   └── HARMONISATION.md    # Correspondances 2025 / 2026 (à rédiger)
 ├── Decisions/              # Décisions du projet : quoi, comment, pourquoi
