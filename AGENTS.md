@@ -47,6 +47,9 @@ L'historique du dépôt est lu pour la notation : il doit montrer qui a fait quo
 
 - Le socle commun est construit sur `main` ; chaque axe vit sur sa propre branche, portée par un membre, avant d'être
   fusionné par une pull request.
+- Chaque branche est nommée `<fonctionnalité>/<ajout-concerné>-<pseudo-GitHub>`, avec le pseudo GitHub de la personne
+  qui fait la modification. Exemples : `dashboard/message-principal-Alban121`, `donnees/telechargement-2026-Alban121`.
+  En minuscules pour la fonctionnalité et l'ajout, sans accents ni espaces (tirets à la place).
 - Ne travaille que sur la branche de la personne qui te le demande. Ne touche pas à l'axe d'un autre membre sans son
   accord.
 - Un commit par modification, avec un message en français qui dit ce qui a changé.
