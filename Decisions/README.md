@@ -48,4 +48,3 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 |---|---|---|
 | [0001](0001-regles-agents-dans-agents-md.md) | Les règles des agents IA sont dans `AGENTS.md` | Acceptée |
 | [0002](0002-nommage-des-branches.md) | Convention de nommage des branches | Acceptée |
-| [0003](0003-sujet-original-dans-le-depot.md) | Le sujet original est versionné dans le dépôt public | Acceptée |
