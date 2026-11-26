@@ -1,0 +1,50 @@
+# Décisions du projet
+
+Ce dossier garde la trace des **décisions d'architecture** et des **autres décisions importantes** du projet :
+ce qui a été décidé, comment ça fonctionne, et pourquoi on l'a choisi. Il sert au groupe, qui doit pouvoir expliquer
+toute l'app, et au jury, qui lit l'historique et demande les raisons des choix.
+
+## Règle
+
+Dès qu'une décision importante est prise, elle est ajoutée ici, dans la même pull request que le changement qu'elle
+justifie (ou juste après si la décision précède le code).
+
+Exemples de décisions à consigner : choix du thème et du commanditaire, découpage en axes, structure des fichiers,
+bibliothèque de graphiques, stratégie de cache, définition d'une population, harmonisation d'une question entre 2025
+et 2026, traitement des valeurs manquantes, conventions Git.
+
+## Format
+
+Un fichier par décision, nommé `NNNN-titre-court.md` (numéro sur 4 chiffres, sans accents ni espaces), à partir du
+modèle ci-dessous. Une décision n'est jamais effacée : si elle change, on en écrit une nouvelle qui la remplace et on
+passe l'ancienne au statut « Remplacée par NNNN ».
+
+```markdown
+# NNNN. Titre de la décision
+
+- **Date** : AAAA-MM-JJ
+- **Statut** : Proposée | Acceptée | Remplacée par NNNN
+- **Auteur** : pseudo GitHub
+
+## Contexte
+Le problème à résoudre et les contraintes (sujet, données, équipe).
+
+## Décision
+Ce qui a été décidé, en une ou deux phrases.
+
+## Fonctionnement
+Comment ça marche concrètement : fichiers et fonctions concernés, flux des données, exemple.
+
+## Raisons
+Pourquoi ce choix, et les options écartées avec la raison de leur rejet.
+
+## Conséquences
+Ce que ça implique pour la suite (contraintes, travail à faire, risques).
+```
+
+## Index
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-regles-agents-dans-agents-md.md) | Les règles des agents IA sont dans `AGENTS.md` | Acceptée |
+| [0002](0002-nommage-des-branches.md) | Convention de nommage des branches | Acceptée |
