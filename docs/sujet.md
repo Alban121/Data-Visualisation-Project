@@ -1,8 +1,8 @@
 # Sujet du projet final : une app d'analyse Stack Overflow
 
 > Synthèse en français du sujet distribué par l'enseignant (*Final Project: A Stack Overflow Analytics App*,
-> cours Data Visualisation, ECE ING4, automne 2026). Le PDF original n'est pas versionné ici car le dépôt est public.
-> En cas de doute, c'est le PDF qui fait foi.
+> cours Data Visualisation, ECE ING4, automne 2026). Le sujet original est dans
+> [`Final_Project_Stack_Overflow.pdf`](Final_Project_Stack_Overflow.pdf) : en cas de doute, c'est lui qui fait foi.
 
 ## En une phrase
 
