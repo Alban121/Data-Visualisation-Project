@@ -41,6 +41,18 @@ Projet final du cours Data Visualisation (ECE ING4, automne 2026) : une app **St
 - **L'architecture est documentée** dans `docs/ARCHITECTURE.md` (fonctionnalités, fichiers et fonctions, flux des
   données, cache, données de session). Un changement qui la modifie met ce document à jour.
 
+## Décisions
+
+- **Dès qu'une décision est prise**, qu'elle porte sur l'architecture ou qu'elle soit importante pour le projet, elle
+  est ajoutée dans le dossier [`Decisions/`](Decisions/README.md). On y écrit la décision, son fonctionnement et les
+  raisons du choix, en suivant le modèle et la numérotation décrits dans `Decisions/README.md`, puis on la reporte
+  dans l'index.
+- La décision est ajoutée dans la même pull request que le changement qu'elle justifie.
+- Une décision n'est jamais effacée : si elle change, on en écrit une nouvelle et l'ancienne passe au statut
+  « Remplacée par NNNN ».
+- Avant de proposer un changement, consulte `Decisions/` pour ne pas contredire une décision déjà prise. Si tu
+  penses qu'il faut la revoir, dis-le au lieu de passer outre.
+
 ## Git et travail en groupe
 
 L'historique du dépôt est lu pour la notation : il doit montrer qui a fait quoi.
