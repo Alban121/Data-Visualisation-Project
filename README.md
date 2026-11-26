@@ -8,9 +8,10 @@ français.
 
 ## Contexte
 
-Après l'app Olist construite pas à pas en cours, ce projet demande de refaire la démarche de A à Z, en groupe de cinq :
+Après l'app Olist construite pas à pas en cours, ce projet demande de refaire la démarche de A à Z, en groupe (nous sommes six) :
 s'approprier un jeu de données réel, choisir un angle et un commanditaire, puis livrer une app d'analyse interactive.
-Le sujet complet est résumé dans [`docs/sujet.md`](docs/sujet.md).
+Le sujet original (en anglais) est dans [`docs/Final_Project_Stack_Overflow.pdf`](docs/Final_Project_Stack_Overflow.pdf),
+et résumé en français dans [`docs/sujet.md`](docs/sujet.md).
 
 - **Thème** : *À compléter* (IA, Travail, Salaires ou Technologies)
 - **Commanditaire** : *À compléter*
@@ -19,7 +20,7 @@ Le sujet complet est résumé dans [`docs/sujet.md`](docs/sujet.md).
 ## Objectifs
 
 - Un **tableau de bord principal** qui porte un message clair pour le commanditaire.
-- **Cinq axes d'analyse**, un par membre, chacun avec ses filtres et ses vues.
+- **Un axe d'analyse par membre** (le sujet en prévoit cinq pour un groupe de cinq), chacun avec ses filtres et ses vues.
 - La **population** affichée derrière chaque chiffre : qui, quelle année, combien de répondants.
 - Les données **2026**, et en option une comparaison avec **2025** fondée sur une harmonisation explicite des questions.
 - Une rigueur constante : les répondants sont des volontaires d'une enquête en ligne, pas l'ensemble des développeurs.
@@ -28,7 +29,8 @@ Le sujet complet est résumé dans [`docs/sujet.md`](docs/sujet.md).
 
 | Membre | Axe d'analyse | Branche |
 |---|---|---|
-| Alban Dechirot | *À compléter* | *À compléter* |
+| *À compléter* | *À compléter* | *À compléter* |
+| *À compléter* | *À compléter* | *À compléter* |
 | *À compléter* | *À compléter* | *À compléter* |
 | *À compléter* | *À compléter* | *À compléter* |
 | *À compléter* | *À compléter* | *À compléter* |
@@ -55,7 +57,7 @@ Proposition de départ, à ajuster quand l'architecture sera arrêtée :
 ├── pages/                  # Une page Streamlit par axe d'analyse
 │   ├── 1_axe_1.py
 │   ├── ...
-│   └── 5_axe_5.py
+│   └── 6_axe_6.py
 ├── so_app/                 # Logique d'analyse, sans Streamlit
 │   ├── data.py             #   chargement et nettoyage des données
 │   ├── population.py       #   filtres de population et description (qui, année, n)
@@ -64,7 +66,8 @@ Proposition de départ, à ajuster quand l'architecture sera arrêtée :
 ├── data/                   # Données téléchargées, jamais commitées
 ├── notebooks/              # Notebooks d'exploration
 ├── docs/
-│   ├── sujet.md            # Synthèse du sujet
+│   ├── Final_Project_Stack_Overflow.pdf  # Sujet original (anglais)
+│   ├── sujet.md            # Synthèse du sujet en français
 │   ├── ARCHITECTURE.md     # Architecture technique (à rédiger)
 │   └── HARMONISATION.md    # Correspondances 2025 / 2026 (à rédiger)
 ├── pyproject.toml
