@@ -70,6 +70,8 @@ Proposition de départ, à ajuster quand l'architecture sera arrêtée :
 │   ├── sujet.md            # Synthèse du sujet en français
 │   ├── ARCHITECTURE.md     # Architecture technique (à rédiger)
 │   └── HARMONISATION.md    # Correspondances 2025 / 2026 (à rédiger)
+├── Decisions/              # Décisions du projet : quoi, comment, pourquoi
+├── AGENTS.md               # Règles pour les agents IA (CLAUDE.md y renvoie)
 ├── pyproject.toml
 └── README.md
 ```
