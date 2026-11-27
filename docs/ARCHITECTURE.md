@@ -76,7 +76,13 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 
 | Axe | Page | Analyse | Figures | Tests |
 |---|---|---|---|---|
-| *(à compléter par chaque membre)* | | | | |
+| 2. Agents de code (LindaMinet) | `pages/2_Agents_de_code.py` | `so_app/agents.py` : `usage_and_intent`, `france_vs_europe`, `retention`, `agents_per_user`, `companions`, `share_by_segment`, `key_figures` | `so_app/agents_charts.py` : `fig_france_vs_europe`, `fig_used_vs_wanted`, `fig_retention`, `fig_agents_per_user`, `fig_share_by_segment` | `tests/test_agents.py` |
+| *(autres axes : à compléter par chaque membre)* | | | | |
+
+Détail de l'axe 2 : décision [0009](../Decisions/0009-axe2-definitions.md), brief
+[`docs/axes/axe2-agents-de-code.md`](axes/axe2-agents-de-code.md), exploration `notebooks/axe2_agents_de_code.ipynb`.
+Filtres de l'axe 2 dans `st.session_state` : `axe2_agent`, `axe2_zone`, `axe2_experience`, `axe2_roles`,
+`axe2_employment`, `axe2_org_sizes`, `axe2_segment`.
 
 ## Reproductibilité
 
