@@ -105,7 +105,7 @@ Prérequis : [uv](https://docs.astral.sh/uv/) (il installe lui-même Python 3.13
 git clone https://github.com/Alban121/Data-Visualisation-Project.git
 cd Data-Visualisation-Project
 uv sync                          # crée .venv et installe les dépendances figées dans uv.lock
-uv run python get_data.py        # télécharge les enquêtes 2026 et 2025 dans data/ (~260 Mo, une seule fois)
+uv run python get_data.py        # télécharge les enquêtes 2026 et 2025 + le questionnaire 2025 (PDF) dans data/ (~260 Mo, une seule fois)
 uv run streamlit run app.py      # lance l'app sur http://localhost:8501
 ```
 
