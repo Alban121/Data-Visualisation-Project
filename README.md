@@ -16,9 +16,18 @@ et résumé en français dans [`docs/sujet.md`](docs/sujet.md).
 Nouveau sur Git, GitHub ou les agents IA ? Commence par le guide
 [Utilisation des agents IA dans GitHub](docs/utilisation-agents-ia-github.md).
 
-- **Thème** : *À compléter* (IA, Travail, Salaires ou Technologies)
-- **Commanditaire** : *À compléter*
-- **Message du tableau de bord principal** : *À compléter*
+- **Thème** : Technologies
+- **Commanditaire** : la DINUM (direction interministérielle du numérique)
+- **Question du commanditaire** : « Les développeurs en France sont-ils prêts à adopter des solutions françaises et
+  européennes, et où faut-il pousser ? »
+- **Message du tableau de bord principal** : « En France, les développeurs qui ont répondu utilisent 2,5 fois plus
+  Mistral que leurs voisins d'Europe de l'Ouest, et 6 fois plus OVHcloud. Mais presque toujours en complément des
+  solutions américaines, pas à leur place. »
+
+Sujet choisi en groupe, en présentiel, le 2026-11-27 : voir les décisions
+[0003](Decisions/0003-theme-commanditaire-message.md) (thème, commanditaire, message),
+[0004](Decisions/0004-populations-comparees.md) (populations) et [0005](Decisions/0005-six-axes-analyse.md) (axes), et
+le dossier de vérification [`docs/proposition-sujet-dinum.md`](docs/proposition-sujet-dinum.md).
 
 ## Objectifs
 
@@ -30,14 +39,16 @@ Nouveau sur Git, GitHub ou les agents IA ? Commence par le guide
 
 ## Équipe et axes
 
-| Membre | Axe d'analyse | Branche |
+Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'il porte.
+
+| Axe d'analyse | Membre | Branche |
 |---|---|---|
-| *À compléter* | *À compléter* | *À compléter* |
-| *À compléter* | *À compléter* | *À compléter* |
-| *À compléter* | *À compléter* | *À compléter* |
-| *À compléter* | *À compléter* | *À compléter* |
-| *À compléter* | *À compléter* | *À compléter* |
-| *À compléter* | *À compléter* | *À compléter* |
+| 1. IA générative : Mistral face aux modèles américains | *À compléter* | *À compléter* |
+| 2. Agents de code : Mistral Vibe face à Copilot et Claude Code | *À compléter* | *À compléter* |
+| 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains | *À compléter* | *À compléter* |
+| 4. Écosystème Microsoft face au libre | *À compléter* | *À compléter* |
+| 5. Réticences envers l'IA | *À compléter* | *À compléter* |
+| 6. Qui choisit les solutions françaises ? | *À compléter* | *À compléter* |
 
 ## Livrables
 
@@ -72,6 +83,7 @@ Proposition de départ, à ajuster quand l'architecture sera arrêtée :
 │   ├── Final_Project_Stack_Overflow.pdf  # Sujet original (anglais)
 │   ├── sujet.md            # Synthèse du sujet en français
 │   ├── utilisation-agents-ia-github.md  # Guide Git, GitHub et agents IA pour débutants
+│   ├── proposition-sujet-dinum.md  # Sujet retenu : chiffres vérifiés, axes, limites
 │   ├── ARCHITECTURE.md     # Architecture technique (à rédiger)
 │   └── HARMONISATION.md    # Correspondances 2025 / 2026 (à rédiger)
 ├── Decisions/              # Décisions du projet : quoi, comment, pourquoi
