@@ -117,3 +117,14 @@ def test_figures_build_on_small_data(survey, make):
 
 def test_pct_is_french():
     assert agents_charts.pct(0.123, 1) == "12,3 %"
+
+
+def test_gap_title_only_states_a_ratio_when_intervals_do_not_overlap():
+    def usage(k_fr, n_fr, k_eo, n_eo):
+        return pd.DataFrame(
+            {"n_used": [k_fr, k_eo], "n_used_answered": [n_fr, n_eo], "used_share": [k_fr / n_fr, k_eo / n_eo]},
+            index=[population.FRANCE, population.WESTERN_EUROPE],
+        )
+    assert "2,9 fois plus" in agents_charts.gap_title(usage(50, 418, 135, 3311), V)
+    assert "pas d'écart net" in agents_charts.gap_title(usage(2, 20, 30, 300), V)
+    assert "fois moins" in agents_charts.gap_title(usage(72, 418, 837, 3311), V)

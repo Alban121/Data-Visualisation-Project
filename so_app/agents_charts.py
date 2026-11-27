@@ -67,6 +67,26 @@ def _finish(fig: plt.Figure, source_text: str) -> plt.Figure:
     return fig
 
 
+def gap_title(usage: pd.DataFrame, agent: str) -> str:
+    """Title of the France / Western Europe comparison, honest whatever the filters give.
+
+    A ratio is stated only when the two 95% intervals do not overlap; otherwise the title says
+    there is no clear gap.
+    """
+    fr, eo = usage.loc[population.FRANCE], usage.loc[population.WESTERN_EUROPE]
+    fr_low, fr_high = agents.wilson_interval(int(fr["n_used"]), int(fr["n_used_answered"]))
+    eo_low, eo_high = agents.wilson_interval(int(eo["n_used"]), int(eo["n_used_answered"]))
+    if fr_low > eo_high and eo["used_share"] > 0:
+        ratio = str(round(fr["used_share"] / eo["used_share"], 1)).replace(".", ",")
+        return f"{agent} : {ratio} fois plus utilisé en France qu'en Europe de l'Ouest"
+    if eo_low > fr_high and fr["used_share"] > 0:
+        ratio = str(round(eo["used_share"] / fr["used_share"], 1)).replace(".", ",")
+        return f"{agent} : {ratio} fois moins utilisé en France qu'en Europe de l'Ouest"
+    if eo_low > fr_high:
+        return f"{agent} : plus utilisé en Europe de l'Ouest qu'en France"
+    return f"{agent} : pas d'écart net entre la France et l'Europe de l'Ouest (intervalles qui se chevauchent)"
+
+
 # ---------------------------------------------------------------------------
 # Figure 1: France vs Western Europe for Mistral Vibe
 # ---------------------------------------------------------------------------
@@ -78,17 +98,18 @@ def fig_france_vs_europe(df: pd.DataFrame, agent: str = agents.FRENCH_AGENT) -> 
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     measures = [("used", "Utilisé l'an dernier"), ("wanted", "Voulu pour les 6 prochains mois")]
     y = 0
-    yticks, ylabels = [], []
+    yticks, ylabels, highs = [], [], [0.05]
     for measure, label in measures:
         for zone, colour in ((population.FRANCE, HIGHLIGHT), (population.WESTERN_EUROPE, CONTEXT_DARK)):
             row = usage.loc[zone]
             k, n = int(row[f"n_{measure}"]), int(row[f"n_{measure}_answered"])
             share = k / n if n else float("nan")
             low, high = agents.wilson_interval(k, n)
+            highs.append(high if n else 0.0)
             reliable = population.is_reliable(n)
             ax.barh(y, share, color=colour, height=0.7, hatch=None if reliable else "///", edgecolor="white")
             if n:
-                ax.errorbar(share, y, xerr=[[share - low], [high - share]], fmt="none", ecolor=TEXT, capsize=3, lw=1)
+                ax.errorbar(share, y, xerr=[[max(0.0, share - low)], [max(0.0, high - share)]], fmt="none", ecolor=TEXT, capsize=3, lw=1)
                 ax.text(high + 0.005, y, f"{pct(share, 1)}  (n = {n})", va="center", color=TEXT, fontsize=9)
             yticks.append(y)
             ylabels.append(f"{label}\n{zone}" if zone == population.FRANCE else zone)
@@ -97,14 +118,9 @@ def fig_france_vs_europe(df: pd.DataFrame, agent: str = agents.FRENCH_AGENT) -> 
     ax.set_yticks(yticks, ylabels)
     ax.invert_yaxis()
     ax.set_xticks([])
-    ax.set_xlim(0, max(usage[["used_share", "wanted_share"]].max().max() * 1.7, 0.05))
+    ax.set_xlim(0, max(highs) * 1.6)  # room for the interval and its label
 
-    fr, eo = usage.loc[population.FRANCE], usage.loc[population.WESTERN_EUROPE]
-    if eo["used_share"] > 0:
-        ratio = fr["used_share"] / eo["used_share"]
-        _title(ax, f"{agent} : {str(round(ratio, 1)).replace('.', ',')} fois plus utilisé en France qu'en Europe de l'Ouest")
-    else:
-        _title(ax, f"{agent} : utilisation en France et en Europe de l'Ouest")
+    _title(ax, gap_title(usage, agent))
     return _finish(
         fig,
         "Population : répondants de chaque zone ayant répondu à la question sur les agents de code "
@@ -196,9 +212,10 @@ def fig_retention(df: pd.DataFrame, zone: str = population.FRANCE, highlight: st
     ax.set_xticks([])
 
     rows = keep.set_index("agent")
-    if highlight in rows.index and "GitHub Copilot" in rows.index:
+    reference = "GitHub Copilot" if highlight != "GitHub Copilot" else "Claude Code"
+    if highlight in rows.index and reference in rows.index:
         title = (f"{zone} : {pct(rows.loc[highlight, 'retention'])} des utilisateurs veulent garder {highlight}, "
-                 f"contre {pct(rows.loc['GitHub Copilot', 'retention'])} pour Copilot")
+                 f"contre {pct(rows.loc[reference, 'retention'])} pour {reference}")
     else:
         title = f"{zone} : part des utilisateurs qui veulent garder leur agent"
     _title(ax, title)

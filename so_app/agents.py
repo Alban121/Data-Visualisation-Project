@@ -142,23 +142,25 @@ def usage_and_intent(df: pd.DataFrame, agents: list[str] | None = None) -> pd.Da
 
     Two different denominators, both returned: respondents who answered the "used" question
     (n_used_answered) and respondents who answered the "wanted" question (n_wanted_answered).
+    Every (zone, agent) pair is present, with 0 when nobody in the zone selected the agent,
+    so that filters leaving a zone empty never break a figure.
     """
-    used = multiselect.share_selecting(df, USED, by="Zone").rename(
-        columns={"n_selecting": "n_used", "n_answered": "n_used_answered", "share": "used_share"}
-    )
-    wanted = multiselect.share_selecting(df, WANTED, by="Zone").rename(
-        columns={"n_selecting": "n_wanted", "n_answered": "n_wanted_answered", "share": "wanted_share"}
-    )
-    out = used.merge(wanted, on=["Zone", "option"], how="outer").rename(columns={"option": "agent"})
-    # An agent nobody selected in a zone gets 0, with the zone's denominator.
-    for prefix in ("used", "wanted"):
-        out[f"n_{prefix}"] = out[f"n_{prefix}"].fillna(0).astype(int)
-        out[f"{prefix}_share"] = out[f"{prefix}_share"].fillna(0.0)
-        n_col = f"n_{prefix}_answered"
-        out[n_col] = out.groupby("Zone")[n_col].transform("max").fillna(0).astype(int)
-    if agents is not None:
-        out = out[out["agent"].isin(agents)]
-    return out.sort_values(["Zone", "used_share"], ascending=[True, False]).reset_index(drop=True)
+    if agents is None:
+        agents = sorted(set(multiselect.split_options(df[USED])) | set(multiselect.split_options(df[WANTED])))
+    index = pd.MultiIndex.from_product([population.ZONES, agents], names=["Zone", "agent"])
+    out = pd.DataFrame(index=index)
+    for prefix, column in (("used", USED), ("wanted", WANTED)):
+        shares = multiselect.share_selecting(df, column, by="Zone").rename(columns={"option": "agent"})
+        counts = shares.set_index(["Zone", "agent"])["n_selecting"].reindex(index).fillna(0).astype(int)
+        answered = df[df[column].notna()].groupby("Zone").size().reindex(population.ZONES).fillna(0).astype(int)
+        out[f"n_{prefix}"] = counts
+        out[f"n_{prefix}_answered"] = answered.reindex(index.get_level_values("Zone")).to_numpy()
+        denominators = out[f"n_{prefix}_answered"].replace(0, float("nan"))
+        out[f"{prefix}_share"] = (out[f"n_{prefix}"] / denominators).fillna(0.0)
+    out = out.reset_index()
+    columns = ["Zone", "agent", "n_used", "n_used_answered", "used_share",
+               "n_wanted", "n_wanted_answered", "wanted_share"]
+    return out[columns].sort_values(["Zone", "used_share"], ascending=[True, False]).reset_index(drop=True)
 
 
 def france_vs_europe(df: pd.DataFrame, agent: str = FRENCH_AGENT) -> pd.DataFrame:
@@ -296,4 +298,28 @@ def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     denom = 1 + z**2 / n
     centre = (p + z**2 / (2 * n)) / denom
     half = z * ((p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5) / denom
-    return float(centre - half), float(centre + half)
+    return max(0.0, float(centre - half)), min(1.0, float(centre + half))
+
+
+# ---------------------------------------------------------------------------
+# Key figures for the page header
+# ---------------------------------------------------------------------------
+
+
+def key_figures(df: pd.DataFrame, agent: str = FRENCH_AGENT) -> dict:
+    """The few numbers shown at the top of the page, each with its denominator."""
+    usage = usage_and_intent(df, agents=[agent]).set_index("Zone").reindex(population.ZONES)
+    fr, eo = usage.loc[population.FRANCE], usage.loc[population.WESTERN_EUROPE]
+    ret = retention(df, [agent]).set_index("Zone").reindex(population.ZONES)
+
+    def _int(value) -> int:
+        return 0 if pd.isna(value) else int(value)
+
+    return {
+        "used_fr": fr["used_share"], "n_used_fr": _int(fr["n_used_answered"]),
+        "used_eo": eo["used_share"], "n_used_eo": _int(eo["n_used_answered"]),
+        "ratio_used": fr["used_share"] / eo["used_share"] if eo["used_share"] > 0 else float("nan"),
+        "wanted_fr": fr["wanted_share"], "n_wanted_fr": _int(fr["n_wanted_answered"]),
+        "retention_fr": ret.loc[population.FRANCE, "retention"],
+        "n_users_fr": _int(ret.loc[population.FRANCE, "n_users"]),
+    }
