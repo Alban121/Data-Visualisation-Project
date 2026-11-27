@@ -11,10 +11,6 @@ Shares resting on fewer than population.MIN_N respondents are drawn hatched and 
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")  # no screen needed (server, tests)
-
 import textwrap
 
 import matplotlib.pyplot as plt
