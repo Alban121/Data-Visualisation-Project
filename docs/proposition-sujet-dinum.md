@@ -1,8 +1,10 @@
 # Proposition de sujet : les développeurs en France et les technologies françaises
 
-> **Statut : proposition à discuter en groupe, non validée.** Aucune décision n'est encore écrite dans `Decisions/` :
-> elles seront rédigées si le groupe retient ce sujet. Une autre proposition existe sur la branche
-> `cadrage/sujet-esn-numeum-LindaMinet` (ESN, Numeum).
+> **Statut : sujet retenu** en groupe, en présentiel, le 2026-11-27. Les choix sont consignés dans les décisions
+> [0003](../Decisions/0003-theme-commanditaire-message.md), [0004](../Decisions/0004-populations-comparees.md) et
+> [0005](../Decisions/0005-six-axes-analyse.md). Les deux autres propositions étudiées sont sur les branches
+> `cadrage/sujet-esn-numeum-LindaMinet` (ESN, Numeum) et `cadrage/sujet-delegation-ia-paulfvt` (délégation à l'IA,
+> France Travail).
 >
 > Chiffres calculés le 2026-11-27 sur les fichiers bruts de l'enquête Stack Overflow (2026 :
 > `survey_results_public.csv` ; 2025 : `results.csv`), avant tout nettoyage commun. Ils seront recalculés par le socle
@@ -97,11 +99,8 @@ européen (Mistral 12 %, OVHcloud 3 %). C'est une piste pour l'un des axes, mais
 - L'enquête montre des usages, pas leurs causes (prix, langue, consigne de l'employeur, conviction).
 - Le secteur public est trop petit pour être isolé (21 répondants « Government » en France en 2026).
 
-## Décisions à rédiger si le sujet est retenu
+## Décisions encore à rédiger
 
-- Thème, commanditaire et message.
-- Liste des pays d'Europe de l'Ouest.
-- Liste des solutions considérées comme françaises ou européennes.
 - Harmonisation 2025 / 2026 des questions sur l'IA et le cloud.
 - Seuil d'effectif minimal.
-- Répartition des axes entre les membres.
+- Répartition des axes entre les membres (chacun s'inscrit dans le README).
