@@ -53,6 +53,17 @@ Projet final du cours Data Visualisation (ECE ING4, automne 2026) : une app **St
 - Avant de proposer un changement, consulte `Decisions/` pour ne pas contredire une décision déjà prise. Si tu
   penses qu'il faut la revoir, dis-le au lieu de passer outre.
 
+## Remarques
+
+- Toute remarque du groupe sur le projet (critique, doute, incohérence, point à trancher) est écrite dans
+  [`remarques.md`](remarques.md), à la racine, en suivant le format décrit en haut du fichier. Pas dans un autre
+  fichier, ni seulement dans une conversation.
+- Une remarque indique sa date, son auteur (pseudo GitHub), ce qu'elle concerne, son statut, et les faits qui la
+  justifient avec une proposition de correction.
+- Une remarque n'est pas une décision : quand elle est réglée, la décision est écrite dans `Decisions/` et la remarque
+  passe au statut « Traitée par NNNN ». On n'efface jamais une remarque.
+- Avant de proposer un changement, consulte aussi les remarques ouvertes de `remarques.md`.
+
 ## Git et travail en groupe
 
 L'historique du dépôt est lu pour la notation : il doit montrer qui a fait quoi.

@@ -51,3 +51,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0003](0003-theme-commanditaire-message.md) | Thème, commanditaire et message du tableau de bord | Acceptée |
 | [0004](0004-populations-comparees.md) | Populations comparées : France et Europe de l'Ouest | Acceptée |
 | [0005](0005-six-axes-analyse.md) | Les six axes d'analyse | Acceptée |
+| [0006](0006-fichier-remarques.md) | Les remarques du groupe sont centralisées dans `remarques.md` | Acceptée |

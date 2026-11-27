@@ -88,6 +88,7 @@ Proposition de départ, à ajuster quand l'architecture sera arrêtée :
 │   └── HARMONISATION.md    # Correspondances 2025 / 2026 (à rédiger)
 ├── Decisions/              # Décisions du projet : quoi, comment, pourquoi
 ├── AGENTS.md               # Règles pour les agents IA (CLAUDE.md y renvoie)
+├── remarques.md            # Remarques du groupe : critiques, doutes, points à trancher
 ├── pyproject.toml
 └── README.md
 ```
