@@ -29,6 +29,7 @@ FILES: dict[int, dict[str, str]] = {
     2025: {
         "results.csv": "results.csv",
         "schema.csv": "schema.csv",
+        "survey.pdf": "survey.pdf",  # 2025 questionnaire, to read the exact wording when harmonising
     },
 }
 
