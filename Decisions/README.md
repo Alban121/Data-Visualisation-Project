@@ -48,3 +48,6 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 |---|---|---|
 | [0001](0001-regles-agents-dans-agents-md.md) | Les règles des agents IA sont dans `AGENTS.md` | Acceptée |
 | [0002](0002-nommage-des-branches.md) | Convention de nommage des branches | Acceptée |
+| [0003](0003-theme-commanditaire-message.md) | Thème, commanditaire et message du tableau de bord | Acceptée |
+| [0004](0004-populations-comparees.md) | Populations comparées : France et Europe de l'Ouest | Acceptée |
+| [0005](0005-six-axes-analyse.md) | Les six axes d'analyse | Acceptée |
