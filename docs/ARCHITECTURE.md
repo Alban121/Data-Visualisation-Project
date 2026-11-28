@@ -82,8 +82,9 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 
 Détail de l'axe 2 : décision [0009](../Decisions/0009-axe2-definitions.md), brief
 [`docs/axes/axe2-agents-de-code.md`](axes/axe2-agents-de-code.md), exploration `notebooks/axe2_agents_de_code.ipynb`.
-Filtres de l'axe 2 dans `st.session_state` : `axe2_agent`, `axe2_zone`, `axe2_experience`, `axe2_roles`,
-`axe2_employment`, `axe2_org_sizes`, `axe2_segment`.
+Filtres de l'axe 2 dans `st.session_state` : `axe2_filters` (valeurs choisies, retrouvées en revenant sur la page),
+`axe2_filters_version` (compteur du bouton de remise à zéro), les widgets `axe2_<filtre>_<version>`, et
+`axe2_segment` (groupe de comparaison de l'onglet « Les utilisateurs »).
 
 ## Reproductibilité
 
