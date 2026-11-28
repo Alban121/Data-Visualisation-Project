@@ -78,6 +78,7 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 | Axe | Page | Analyse | Figures | Tests |
 |---|---|---|---|---|
 | *(à compléter par chaque membre)* | | | | |
+| 5. Réticences envers l'IA (paulfvt) | `pages/5_Reticences_IA.py` | `so_app/reticences.py` | `so_app/reticences_charts.py` | `tests/test_reticences.py` |
 
 ## Reproductibilité
 
