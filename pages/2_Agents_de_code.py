@@ -16,11 +16,16 @@ from ui import common
 
 st.set_page_config(page_title="Axe 2 · Agents de code", page_icon="🤖", layout="wide")
 
-st.title("Agents de code : quelle place pour Mistral Vibe ?")
+# Title = the message of the brief (as in the course's Olist app); population right under it.
+st.title("Mistral Vibe : 2,9 fois plus utilisé en France, mais en complément des agents américains")
+st.caption(
+    "Stack Overflow Developer Survey 2026 · répondants de France et d'Europe de l'Ouest ayant répondu à la question "
+    "sur les agents de code · volontaires d'une enquête en ligne"
+)
 st.markdown(
     "**Question pour la DINUM :** les développeurs en France ont-ils une place pour un agent de code français, "
-    "et chez qui pousser ? On compare Mistral Vibe aux agents américains (Claude Code, GitHub Copilot, Cursor, "
-    "OpenAI Codex…), en France et en Europe de l'Ouest."
+    "et chez qui pousser ? Mistral Vibe est comparé aux agents américains (Claude Code, GitHub Copilot, Cursor, "
+    "OpenAI Codex…). Les chiffres ci-dessous suivent les filtres de gauche."
 )
 common.volunteer_note()
 
@@ -30,32 +35,59 @@ except FileNotFoundError as error:
     common.missing_data_stop(error)
 
 # ---------------------------------------------------------------------------
-# Filters (kept in st.session_state through their keys, prefixed with axe2_)
+# Filters
+#
+# Same technique as the course's Olist app: a counter kept in st.session_state is part of every
+# widget key. The reset button increments it, so Streamlit sees new widgets and draws them with
+# their default values. The chosen values are also copied into st.session_state["axe2_filters"],
+# so they are found again when the reader comes back from another page (Streamlit forgets the
+# state of widgets that are not on the page being shown).
 # ---------------------------------------------------------------------------
 
 all_agents = sorted(survey[agents.USED].dropna().str.split(";").explode().unique())
 
+DEFAULTS = {"agent": agents.FRENCH_AGENT, "zone": FRANCE, "experience": [], "roles": [], "employment": [],
+            "org_sizes": []}
+if "axe2_filters" not in st.session_state:
+    st.session_state.axe2_filters = dict(DEFAULTS)
+if "axe2_filters_version" not in st.session_state:
+    st.session_state.axe2_filters_version = 0
+
+
+def reset_filters() -> None:
+    """Callback of the reset button: runs before the next rerun draws the widgets."""
+    st.session_state.axe2_filters = dict(DEFAULTS)
+    st.session_state.axe2_filters_version += 1
+
+
+saved = st.session_state.axe2_filters
+version = st.session_state.axe2_filters_version
 with st.sidebar:
     st.header("Filtres de l'axe 2")
-    agent = st.selectbox("Agent mis en avant", all_agents, index=all_agents.index(agents.FRENCH_AGENT),
-                         key="axe2_agent", help="Toutes les figures colorent cet agent et le comparent aux autres.")
-    zone = st.radio("Zone des vues détaillées", population.ZONES, key="axe2_zone", horizontal=True,
+    agent = st.selectbox("Agent mis en avant", all_agents, index=all_agents.index(saved["agent"]),
+                         key=f"axe2_agent_{version}",
+                         help="Toutes les figures colorent cet agent et le comparent aux autres.")
+    zone = st.radio("Zone des vues détaillées", population.ZONES, index=population.ZONES.index(saved["zone"]),
+                    key=f"axe2_zone_{version}", horizontal=True,
                     help="Pour le marché, la fidélité et les utilisateurs. La comparaison France / Europe "
                          "montre toujours les deux zones.")
     st.divider()
     st.caption("Restreindre les répondants (vide = tout le monde) :")
-    experience = st.multiselect("Expérience professionnelle", population.EXPERIENCE_LABELS, key="axe2_experience")
-    roles = st.multiselect("Métier", sorted(survey["RoleGroup"].dropna().unique()), key="axe2_roles")
-    employment = st.multiselect("Situation", sorted(survey["EmploymentGroup"].dropna().unique()), key="axe2_employment")
-    org_sizes = st.multiselect("Taille de l'organisation", agents.ORG_SIZE_ORDER, key="axe2_org_sizes")
+    experience = st.multiselect("Expérience professionnelle", population.EXPERIENCE_LABELS,
+                                default=saved["experience"], key=f"axe2_experience_{version}",
+                                placeholder="Toutes les expériences")
+    roles = st.multiselect("Métier", sorted(survey["RoleGroup"].dropna().unique()), default=saved["roles"],
+                           key=f"axe2_roles_{version}", placeholder="Tous les métiers",
+                           help="Les 5 métiers les plus fréquents ; les autres sont regroupés dans « Autres métiers ».")
+    employment = st.multiselect("Situation", sorted(survey["EmploymentGroup"].dropna().unique()),
+                                default=saved["employment"], key=f"axe2_employment_{version}",
+                                placeholder="Toutes les situations")
+    org_sizes = st.multiselect("Taille de l'organisation", agents.ORG_SIZE_ORDER, default=saved["org_sizes"],
+                               key=f"axe2_org_sizes_{version}", placeholder="Toutes les tailles")
+    st.button("Réinitialiser les filtres", on_click=reset_filters)
 
-    def _reset() -> None:
-        for key in ("axe2_experience", "axe2_roles", "axe2_employment", "axe2_org_sizes"):
-            st.session_state[key] = []
-        st.session_state["axe2_agent"] = agents.FRENCH_AGENT
-        st.session_state["axe2_zone"] = FRANCE
-
-    st.button("Réinitialiser les filtres", on_click=_reset)
+st.session_state.axe2_filters = {"agent": agent, "zone": zone, "experience": experience, "roles": roles,
+                                 "employment": employment, "org_sizes": org_sizes}
 
 filters = {"experience": experience, "roles": roles, "employment": employment, "org_sizes": org_sizes}
 data = agents.filter_respondents(survey, **filters)
