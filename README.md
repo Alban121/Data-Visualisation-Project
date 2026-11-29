@@ -45,7 +45,7 @@ Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'
 |---|---|---|
 | 1. IA générative : Mistral face aux modèles américains | *À compléter* | *À compléter* |
 | 2. Agents de code : Mistral Vibe face à Copilot et Claude Code | *À compléter* | *À compléter* |
-| 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains | *À compléter* | *À compléter* |
+| 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains | jerrywng | axe/cloud-ovh-scaleway-jerrywng |
 | 4. Écosystème Microsoft face au libre | *À compléter* | *À compléter* |
 | 5. Réticences envers l'IA | Paul FIEVET | axe/reticences-ia-paulfvt |
 | 6. Qui choisit les solutions françaises ? | *À compléter* | *À compléter* |
