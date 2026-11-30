@@ -61,22 +61,22 @@ Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'
 - La **soutenance** de 20 minutes (5 min de démo, 15 min de questions).
 - Bonus : l'app déployée en ligne.
 
-## Structure prévue
+## Structure
 
-Proposition de départ, à ajuster quand l'architecture sera arrêtée :
+Détail des fichiers, du flux des données et du cache dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```text
 .
 ├── app.py                  # Tableau de bord principal (page d'accueil Streamlit)
 ├── pages/                  # Une page Streamlit par axe d'analyse
-│   ├── 1_axe_1.py
-│   ├── ...
-│   └── 6_axe_6.py
 ├── so_app/                 # Logique d'analyse, sans Streamlit
-│   ├── data.py             #   chargement et nettoyage des données
-│   ├── population.py       #   filtres de population et description (qui, année, n)
-│   └── ...                 #   indicateurs partagés
-├── get_data.py             # Téléchargement des enquêtes 2026 (et 2025) dans data/
+│   ├── data.py             #   chargement des enquêtes
+│   ├── population.py       #   France / Europe de l'Ouest, tranches d'expérience, seuil d'effectif
+│   ├── multiselect.py      #   parts sur les questions à choix multiples
+│   └── ...                 #   un module par axe
+├── ui/                     # Aides Streamlit partagées (cache, légende de population)
+├── tests/                  # Tests (pytest)
+├── get_data.py             # Téléchargement des enquêtes 2026 et 2025 dans data/
 ├── data/                   # Données téléchargées, jamais commitées
 ├── notebooks/              # Notebooks d'exploration
 ├── docs/
@@ -84,12 +84,13 @@ Proposition de départ, à ajuster quand l'architecture sera arrêtée :
 │   ├── sujet.md            # Synthèse du sujet en français
 │   ├── utilisation-agents-ia-github.md  # Guide Git, GitHub et agents IA pour débutants
 │   ├── proposition-sujet-dinum.md  # Sujet retenu : chiffres vérifiés, axes, limites
-│   ├── ARCHITECTURE.md     # Architecture technique (à rédiger)
+│   ├── ARCHITECTURE.md     # Architecture technique
 │   └── HARMONISATION.md    # Correspondances 2025 / 2026 (à rédiger)
 ├── Decisions/              # Décisions du projet : quoi, comment, pourquoi
 ├── AGENTS.md               # Règles pour les agents IA (CLAUDE.md y renvoie)
 ├── remarques.md            # Remarques du groupe : critiques, doutes, points à trancher
-├── pyproject.toml
+├── pyproject.toml          # Dépendances (uv)
+├── uv.lock                 # Versions figées
 └── README.md
 ```
 
@@ -98,15 +99,22 @@ Principe clé du sujet : **l'analyse est séparée de l'interface**. Les pages S
 
 ## Installation
 
-*À compléter quand le socle sera en place.* Version visée, sur le modèle de l'app Olist du cours (dépendances gérées
-avec [uv](https://docs.astral.sh/uv/)) :
+Prérequis : [uv](https://docs.astral.sh/uv/) (il installe lui-même Python 3.13 si besoin) et Git.
 
 ```bash
 git clone https://github.com/Alban121/Data-Visualisation-Project.git
 cd Data-Visualisation-Project
-uv sync                          # crée .venv et installe les dépendances
-uv run python get_data.py        # télécharge les données dans data/ (une seule fois)
+uv sync                          # crée .venv et installe les dépendances figées dans uv.lock
+uv run python get_data.py        # télécharge les enquêtes 2026 et 2025 + le questionnaire 2025 (PDF) dans data/ (~260 Mo, une seule fois)
 uv run streamlit run app.py      # lance l'app sur http://localhost:8501
+```
+
+Autres commandes utiles :
+
+```bash
+uv run python get_data.py --year 2026   # seulement l'enquête 2026
+uv run pytest                           # lance les tests
+uv run jupyter lab                      # ouvre les notebooks d'exploration
 ```
 
 ## Données
