@@ -43,7 +43,7 @@ Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'
 
 | Axe d'analyse | Membre | Branche |
 |---|---|---|
-| 1. IA générative : Mistral face aux modèles américains | *À compléter* | *À compléter* |
+| 1. IA générative : Mistral face aux modèles américains | LuanaDeduit | axe/ia-generative-mistral-LuanaDeduit |
 | 2. Agents de code : Mistral Vibe face à Copilot et Claude Code | *À compléter* | *À compléter* |
 | 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains | jerrywng | axe/cloud-ovh-scaleway-jerrywng |
 | 4. Écosystème Microsoft face au libre | *À compléter* | *À compléter* |
