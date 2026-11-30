@@ -24,15 +24,15 @@ st.markdown(
 )
 common.volunteer_note()
 
-try:
-    survey = common.get_zoned_survey(2026)
-except FileNotFoundError as error:
-    common.missing_data_stop(error)
-
 HEADLINES = [
     ("Mistral AI", "LLMHaveWorkedWith", "fournisseurs de modèles d'IA utilisés au travail"),
     ("OVHcloud", "CloudPlatHaveWorkedWith", "plateformes cloud utilisées"),
 ]
+
+try:
+    survey = common.get_zoned_survey(2026, tuple(column for _, column, _ in HEADLINES))
+except FileNotFoundError as error:
+    common.missing_data_stop(error)
 
 for option, column, question in HEADLINES:
     shares = multiselect.share_selecting(survey, column, by="Zone")

@@ -44,6 +44,7 @@ app.py (tableau de bord)     pages/N_Axe.py (un axe par page)
 | Cache et éléments communs des pages | `ui/common.py` | `get_survey`, `get_zoned_survey`, `volunteer_note`, `population_caption` |
 | Tableau de bord principal | `app.py` | (page) |
 | Tests du socle | `tests/test_socle.py` | |
+| Axe 4 · Usages, co-usages et comparaison 2025 / 2026 | `so_app/microsoft.py`, `so_app/microsoft_charts.py` | `filter_experience`, `usage_shares`, `co_usage_shares`, `share_bars` |
 
 Chaque axe ajoute une ligne à ce tableau (voir « Axes » plus bas).
 
@@ -66,8 +67,8 @@ Chaque axe ajoute une ligne à ce tableau (voir « Axes » plus bas).
 
 | Quoi | Où | Pourquoi |
 |---|---|---|
-| Réponses brutes d'une année | `ui.common.get_survey` (`@st.cache_data`) | Le CSV (~120 Mo) n'est lu qu'une fois par serveur, partagé par toutes les pages et tous les utilisateurs. |
-| Réponses France + Europe de l'Ouest avec zone et tranche | `ui.common.get_zoned_survey` (`@st.cache_data`) | Évite de refaire le filtrage à chaque interaction. |
+| Réponses brutes d'une année | `ui.common.get_survey` (`@st.cache_data`) | Les réponses sont lues une fois par année et sélection de colonnes, puis partagées entre pages et utilisateurs. |
+| Réponses France + Europe de l'Ouest avec zone et tranche | `ui.common.get_zoned_survey` (`@st.cache_data`) | Évite de refaire le filtrage à chaque interaction. L'accueil et l'axe 4 demandent les seules colonnes qu'ils utilisent. |
 | Valeurs des filtres de chaque page | `st.session_state`, dans un dictionnaire par axe (ex. `axe2_filters`) | Streamlit oublie l'état d'un widget quand sa page n'est plus affichée : chaque page recopie les valeurs choisies dans ce dictionnaire et s'en sert comme valeurs par défaut, pour les retrouver en revenant. Les clés sont préfixées par l'axe (`axe2_…`) pour ne pas se mélanger. |
 | Bouton « Réinitialiser les filtres » | `st.session_state`, un compteur par axe (ex. `axe2_filters_version`) | Technique de l'app Olist du cours : le compteur fait partie de la clé de chaque widget ; l'incrémenter fait redessiner les filtres avec leurs valeurs par défaut. |
 
@@ -78,6 +79,15 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 | Axe | Page | Analyse | Figures | Tests |
 |---|---|---|---|---|
 | *(à compléter par chaque membre)* | | | | |
+| 4. Écosystème Microsoft et logiciels libres | `pages/4_Microsoft_et_logiciels_libres.py` | `so_app/microsoft.py` | `so_app/microsoft_charts.py` | `tests/test_microsoft.py` |
+
+L'axe 4 charge uniquement les colonnes d'usage, de pays et d'expérience via `get_zoned_survey`. Cette lecture limite
+la mémoire nécessaire pour comparer les deux éditions. La page applique le filtre d'expérience et fait calculer les
+effectifs et les parts par `microsoft.py` à partir de la colonne d'usage harmonisée, puis les transmet à
+`share_bars`. L'onglet historique affiche une commande de téléchargement si 2025 manque. Les autres vues utilisent
+2026. Les filtres et choix de chaque famille sont conservés dans `axe4_filters` (famille, expérience, paire, zone
+historique). Le compteur `axe4_filters_version` réinitialise leurs widgets. Les calculs et figures sont produits à
+chaque interaction à partir des réponses déjà mises en cache par le socle.
 
 ## Reproductibilité
 
