@@ -27,7 +27,7 @@ SHORT_LABELS = {
     "Google Cloud": "Google Cloud",
     "OVHcloud": "OVHcloud (FR)",
     "Scaleway": "Scaleway (FR)",
-    "Hetzner": "Hetzner (DE)",
+    "Hetzner Cloud": "Hetzner (DE)",
     "DigitalOcean": "DigitalOcean",
     "Cloudflare": "Cloudflare",
     "Vercel": "Vercel",
@@ -37,7 +37,7 @@ SHORT_LABELS = {
 DEFAULT_PLATFORMS = (
     "OVHcloud",
     "Scaleway",
-    "Hetzner",
+   "Hetzner Cloud",
     "Amazon Web Services (AWS)",
     "Microsoft Azure",
     "Google Cloud",
