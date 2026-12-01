@@ -30,6 +30,10 @@ app.py (tableau de bord)     pages/N_Axe.py (un axe par page)
 `so_app/stats.py`, `so_app/style.py` et `so_app/population.py`, jamais le module d'un autre axe. Chaque axe garde
 ses propres groupes de métiers, justifiés dans sa décision.
 
+**Langue : toute l'app est en anglais** (décision 0019). Les libellés partagés (zones, tranches d'expérience, tailles
+d'organisation, format `12.3%`, légende de population, avertissement « volontaires ») sont écrits une seule fois en
+anglais dans `so_app/population.py` et `so_app/style.py`. Les documents du dépôt restent en français.
+
 **Règle centrale : l'analyse est séparée de l'interface.**
 
 - `so_app/` ne contient **aucun import de Streamlit**. Chaque fonction prend un `DataFrame` et rend un `DataFrame`,
@@ -84,7 +88,7 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 
 | Axe | Page | Analyse | Figures | Tests |
 |---|---|---|---|---|
-| 1. IA générative : Mistral face aux modèles américains | `pages/1_IA_generative.py` | `so_app/llm.py` : `filter_respondents`, `usage_and_intent`, `loyalty`, `alongside_us_vendors`, `wilson_interval`, `key_figures` | `so_app/llm_charts.py` : `fig_france_vs_europe`, `fig_used_vs_wanted`, `fig_loyalty`, `fig_alongside_us`, libellés anglais `zone_label`, `experience_label`, `population_caption` (décision 0018) | `tests/test_llm.py` |
+| 1. IA générative : Mistral face aux modèles américains | `pages/1_IA_generative.py` | `so_app/llm.py` : `filter_respondents`, `usage_and_intent`, `loyalty`, `alongside_us_vendors`, `wilson_interval`, `key_figures` | `so_app/llm_charts.py` : `fig_france_vs_europe`, `fig_used_vs_wanted`, `fig_loyalty`, `fig_alongside_us` | `tests/test_llm.py` |
 | 2. Agents de code (LindaMinet) | `pages/2_Agents_de_code.py` | `so_app/agents.py` : `usage_and_intent`, `france_vs_europe`, `retention`, `agents_per_user`, `companions`, `share_by_segment`, `key_figures` | `so_app/agents_charts.py` : `fig_france_vs_europe`, `fig_used_vs_wanted`, `fig_retention`, `fig_agents_per_user`, `fig_share_by_segment` | `tests/test_agents.py` |
 | 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains (jerrywng) | `pages/3_Cloud_FR_vs_US.py` | `so_app/cloud.py` : `add_profile_columns`, `filter_respondents`, `platform_shares`, `french_adoption`, `french_cloud_cooccurrence`, `ecosystem_distribution`, `have_vs_want`, `paired_intentions`, `profiles_by_zone`, `question_populations` | `so_app/cloud_charts.py` : `adoption_hover_chart`, `fig_adoption_compact`, `fig_ecosystem`, `fig_cooccurrence`, `fig_interest_dumbbell`, `fig_paired_interest`, `fig_profiles_heatmap` | `tests/test_cloud.py` |
 | 4. Écosystème Microsoft et logiciels libres | `pages/4_Microsoft_et_logiciels_libres.py` | `so_app/microsoft.py` | `so_app/microsoft_charts.py` | `tests/test_microsoft.py` |
