@@ -26,7 +26,7 @@ La remarque, avec les faits ou chiffres qui la justifient, et une proposition de
 - **Date** : 2026-11-27
 - **Auteur** : paulfvt
 - **Concerne** : [0003](Decisions/0003-theme-commanditaire-message.md)
-- **Statut** : Ouverte
+- **Statut** : Traitée par [0017](Decisions/0017-question-commanditaire-et-role-des-axes.md)
 
 La DINUM pilote le numérique de l'État, mais seuls 21 répondants français déclarent travailler dans le secteur public
 (`Industry == "Government"`, 2026). Le message porte sur l'ensemble des répondants en France, surtout du privé. La
@@ -42,7 +42,7 @@ le libre, dispose d'une base de développeurs en France, vivier de recrutement e
 - **Date** : 2026-11-27
 - **Auteur** : paulfvt
 - **Concerne** : [0003](Decisions/0003-theme-commanditaire-message.md), [0004](Decisions/0004-populations-comparees.md)
-- **Statut** : Ouverte
+- **Statut** : Traitée par [0017](Decisions/0017-question-commanditaire-et-role-des-axes.md)
 
 La question du commanditaire parle de solutions « françaises et européennes », mais la décision 0004 ne suit que des
 solutions françaises (OVHcloud, Scaleway, Mistral AI, Mistral Vibe). Les solutions européennes non françaises vont
@@ -73,7 +73,7 @@ signaler), puis le coder une seule fois dans le module d'analyse partagé.
 - **Date** : 2026-11-27
 - **Auteur** : paulfvt
 - **Concerne** : [0005](Decisions/0005-six-axes-analyse.md), axes 4 et 5
-- **Statut** : Ouverte
+- **Statut** : Traitée par [0017](Decisions/0017-question-commanditaire-et-role-des-axes.md)
 
 L'axe 4 (écosystème Microsoft face au libre) compare des technologies qui ne sont pas françaises (PostgreSQL, PHP) :
 il parle d'indépendance vis-à-vis de Microsoft, pas d'adoption de solutions françaises. L'axe 5 (réticences envers
@@ -88,7 +88,7 @@ plus favorable aux solutions françaises ? »), dans la décision 0005 ou une d�
 - **Date** : 2026-11-27
 - **Auteur** : paulfvt
 - **Concerne** : branche `cadrage/sujet-esn-numeum-LindaMinet`
-- **Statut** : Ouverte
+- **Statut** : Écartée (la branche `cadrage/sujet-esn-numeum-LindaMinet` n'a pas été fusionnée et reste en archive : il n'y a qu'une 0003 sur `main`)
 
 La branche du sujet ESN contient elle aussi une décision `0003` au statut « Acceptée ». Si elle était fusionnée telle
 quelle, elle entrerait en conflit avec la 0003 de `main` (sujet DINUM). Proposition : ne pas fusionner cette branche,
