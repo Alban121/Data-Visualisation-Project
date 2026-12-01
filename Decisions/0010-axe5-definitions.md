@@ -51,9 +51,10 @@ Tests : `tests/test_reticences.py`.
 - **Choix unique** : une part par réponse qui somme à 100 % se lit sans explication, ce qui facilite la présentation.
 - **Croisement avec `AISelect`** : sans lui, on lirait « 76 % évitent l'IA » comme « 76 % ne l'utilisent pas », ce
   qui est faux (68 % des réticents français l'utilisent).
-- **Effet de composition vérifié** : la répartition par expérience est proche entre la France et l'Europe de
-  l'Ouest, et la France reste en dessous dans chaque tranche ; repondérée, la part française passe de 24 % à 27 %
-  contre 39 %. L'écart n'est donc pas un effet de profils.
+- **Effet de composition vérifié** : les répondants français sont un peu plus juniors (13 % ont 0 à 2 ans
+  d'expérience contre 9 % en Europe de l'Ouest ; 20 % ont 21 ans et plus contre 27 %), mais la France reste en
+  dessous dans chaque tranche ; repondérée, la part française passe de 25 % à 27 % (répondants dont l'expérience est
+  connue) contre 39 %. L'écart n'est donc pas un effet de profils. *(Chiffres corrigés le 2026-12-01, remarque R6.)*
 - **Groupes de profils** : les catégories d'origine (36 métiers, 8 tailles d'organisation, 7 âges) donnent des
   groupes de 1 à 20 répondants en France. Regroupées, presque tous les groupes dépassent 30 répondants sans filtre.
 - **Bornes du salaire** : `ConvertedCompYearly` contient des valeurs impossibles pour un salaire annuel (61 USD) ;
