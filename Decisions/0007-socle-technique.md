@@ -1,7 +1,7 @@
 # 0007. Socle technique : outils, structure des fichiers et cache
 
 - **Date** : 2026-11-27
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Auteur** : LindaMinet
 
 ## Contexte
