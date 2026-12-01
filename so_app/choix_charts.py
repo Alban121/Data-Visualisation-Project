@@ -18,7 +18,7 @@ import pandas as pd
 from matplotlib.patches import Patch
 
 from so_app import choix, population
-from so_app.reticences_charts import CONTEXT, CONTEXT_DARK, HIGHLIGHT, TEXT, pct
+from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT, TEXT, pct
 
 SOURCE = "Source : Stack Overflow Developer Survey 2026, questions LLMHaveWorkedWith, CloudPlatHaveWorkedWith, " \
          "AICodeAgentHaveWorkedWith."

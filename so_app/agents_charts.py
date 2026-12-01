@@ -18,11 +18,8 @@ import pandas as pd
 from matplotlib.lines import Line2D
 
 from so_app import agents, population
+from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT, TEXT, pct  # noqa: F401  (shared look, re-exported)
 
-HIGHLIGHT = "#D9480F"  # the message: Mistral Vibe, or France
-CONTEXT = "#BDBDBD"  # everything else
-CONTEXT_DARK = "#6E6E6E"  # Western Europe when compared with France
-TEXT = "#333333"
 SOURCE = "Source : Stack Overflow Developer Survey 2026."
 
 plt.rcParams.update(
@@ -39,12 +36,6 @@ plt.rcParams.update(
     }
 )
 
-
-def pct(x: float, digits: int = 0) -> str:
-    """French percentage: 12 %, 12,3 %."""
-    if pd.isna(x):
-        return "–"
-    return f"{x * 100:.{digits}f}".replace(".", ",") + " %"
 
 
 def _source(fig: plt.Figure, text: str) -> None:

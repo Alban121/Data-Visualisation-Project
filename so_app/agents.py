@@ -12,6 +12,7 @@ from __future__ import annotations
 import pandas as pd
 
 from so_app import multiselect, population
+from so_app.stats import wilson_interval  # noqa: F401  (shared, re-exported for the page and tests)
 
 USED = "AICodeAgentHaveWorkedWith"  # "Have you used ... in the past year?"
 WANTED = "AICodeAgentWantToUseNext6Months"  # "Do you want to use ... in the next 6 months?"
@@ -42,17 +43,8 @@ EMPLOYMENT_GROUPS = {
 }
 OTHER_EMPLOYMENT = "Autre situation"
 
-ORG_SIZE_GROUPS = {
-    "Just me - I am a freelancer, sole proprietor, etc.": "Indépendant (seul)",
-    "Less than 20 employees": "Moins de 100 salariés",
-    "20 to 99 employees": "Moins de 100 salariés",
-    "100 to 499 employees": "100 à 999 salariés",
-    "500 to 999 employees": "100 à 999 salariés",
-    "1,000 to 4,999 employees": "1 000 salariés et plus",
-    "5,000 to 9,999 employees": "1 000 salariés et plus",
-    "10,000 or more employees": "1 000 salariés et plus",
-}
-ORG_SIZE_ORDER = ["Indépendant (seul)", "Moins de 100 salariés", "100 à 999 salariés", "1 000 salariés et plus"]
+ORG_SIZE_GROUPS = population.ORG_SIZE_GROUPS
+ORG_SIZE_ORDER = population.ORG_SIZE_ORDER
 
 SEGMENTS = {
     "ExperienceBand": "Expérience professionnelle",
@@ -288,17 +280,6 @@ def share_by_segment(df: pd.DataFrame, segment: str, agent: str = FRENCH_AGENT) 
 # ---------------------------------------------------------------------------
 # Statistical support for the key comparisons
 # ---------------------------------------------------------------------------
-
-
-def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95% confidence interval of a share k/n (Wilson method, valid for small n and shares near 0)."""
-    if n == 0:
-        return float("nan"), float("nan")
-    p = k / n
-    denom = 1 + z**2 / n
-    centre = (p + z**2 / (2 * n)) / denom
-    half = z * ((p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5) / denom
-    return max(0.0, float(centre - half)), min(1.0, float(centre + half))
 
 
 # ---------------------------------------------------------------------------

@@ -26,6 +26,10 @@ app.py (tableau de bord)     pages/N_Axe.py (un axe par page)
         └──────── so_app/multiselect.py : parts sur les questions à choix multiples (dénominateur explicite)
 ```
 
+**Règle de partage : ce qui sert à plusieurs axes vit dans le socle** (décision 0014). Un axe importe
+`so_app/stats.py`, `so_app/style.py` et `so_app/population.py`, jamais le module d'un autre axe. Chaque axe garde
+ses propres groupes de métiers, justifiés dans sa décision.
+
 **Règle centrale : l'analyse est séparée de l'interface.**
 
 - `so_app/` ne contient **aucun import de Streamlit**. Chaque fonction prend un `DataFrame` et rend un `DataFrame`,
@@ -39,7 +43,9 @@ app.py (tableau de bord)     pages/N_Axe.py (un axe par page)
 |---|---|---|
 | Téléchargement des données | `get_data.py` | `download`, `main` |
 | Chargement | `so_app/data.py` | `load_survey`, `load_schema` |
-| Populations (zones, tranches d'expérience, seuil) | `so_app/population.py` | `add_zone`, `keep_zones`, `add_experience_band`, `is_reliable`, `Population.caption` |
+| Populations (zones, tranches d'expérience, tailles d'organisation, filtres, seuil) | `so_app/population.py` | `add_zone`, `keep_zones`, `add_experience_band`, `ORG_SIZE_GROUPS`, `filter_by_selections`, `is_reliable`, `Population.caption` |
+| Statistiques partagées | `so_app/stats.py` | `wilson_interval` (intervalle de confiance à 95 %), `intervals_overlap` |
+| Apparence commune des figures | `so_app/style.py` | couleurs `HIGHLIGHT`, `CONTEXT`, `CONTEXT_DARK`, `TEXT` ; formats `pct`, `ratio` |
 | Questions à choix multiples | `so_app/multiselect.py` | `split_options`, `has_option`, `count_options`, `share_selecting` |
 | Cache et éléments communs des pages | `ui/common.py` | `get_survey`, `get_zoned_survey`, `volunteer_note`, `population_caption` |
 | Tableau de bord principal | `app.py` | (page) |
