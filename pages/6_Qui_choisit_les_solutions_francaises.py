@@ -10,7 +10,7 @@ import streamlit as st
 
 from so_app import choix, choix_charts, population
 from so_app.population import FRANCE, WESTERN_EUROPE
-from so_app.reticences_charts import pct
+from so_app.style import pct
 from ui import common
 
 st.set_page_config(page_title="Axe 6 · Qui choisit les solutions françaises ?", page_icon="🇫🇷", layout="wide")

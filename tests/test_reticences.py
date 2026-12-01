@@ -140,7 +140,7 @@ def test_titles_follow_the_data():
         low, high = reticences.wilson_interval(k, 1000)
         rows.append({"Zone": zone, "reason": reticences.NOT_AVOIDING_LABEL, "share": k / 1000,
                      "ci_low": low, "ci_high": high})
-    assert reticences_charts.reasons_title(pd.DataFrame(rows)).startswith("En France, seuls 24 %")
+    assert reticences_charts.reasons_title(pd.DataFrame(rows)).startswith("En France, seuls 24\u202f%")  # shared format: narrow no-break space
     for row in rows:
         row["ci_low"], row["ci_high"] = 0.0, 1.0
     assert reticences_charts.reasons_title(pd.DataFrame(rows)).startswith("Pas d'écart net")
