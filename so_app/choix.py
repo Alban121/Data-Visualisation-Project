@@ -28,7 +28,7 @@ SOLUTIONS = {
     "Scaleway": "CloudPlatHaveWorkedWith",
     "Mistral Vibe": "AICodeAgentHaveWorkedWith",
 }
-ANY_FRENCH = "Au moins une solution française"
+ANY_FRENCH = "At least one French solution"
 INDICATORS = (ANY_FRENCH, *SOLUTIONS)
 QUESTIONS = tuple(sorted(set(SOLUTIONS.values())))
 
@@ -38,10 +38,10 @@ QUESTIONS = tuple(sorted(set(SOLUTIONS.values())))
 
 # Role in tool purchases (`PurchasePower`, multiple choice). A respondent is put in the highest role
 # they ticked, in this order.
-DECIDES = "Décide ou gère le budget"
-EVALUATES = "Évalue ou recommande"
-INFLUENCES = "Donne son avis"
-NO_ROLE = "Aucun rôle dans le choix"
+DECIDES = "Decides or manages the budget"
+EVALUATES = "Evaluates or recommends"
+INFLUENCES = "Gives feedback"
+NO_ROLE = "No role in the choice"
 ROLE_RULES = (
     (DECIDES, ("I make the final decision to purchase tools", "I approve or manage budget for tools")),
     (EVALUATES, ("I evaluate, recommend, or shortlist tools",)),
@@ -53,25 +53,25 @@ ORG_SIZE_GROUPS = population.ORG_SIZE_GROUPS
 ORG_SIZE_ORDER = population.ORG_SIZE_ORDER
 
 INDUSTRY_GROUPS = {
-    "Software development": "Éditeur de logiciels",
-    "IT services, consulting, systems integration, or managed services": "ESN et services informatiques",
-    "Government": "Public, recherche, enseignement",
-    "Scientific research": "Public, recherche, enseignement",
-    "Education": "Public, recherche, enseignement",
-    "Banking/financial services": "Banque, finance, assurance",
-    "Fintech": "Banque, finance, assurance",
-    "Insurance": "Banque, finance, assurance",
+    "Software development": "Software publishers",
+    "IT services, consulting, systems integration, or managed services": "IT services and consulting",
+    "Government": "Public sector, research, education",
+    "Scientific research": "Public sector, research, education",
+    "Education": "Public sector, research, education",
+    "Banking/financial services": "Banking, finance, insurance",
+    "Fintech": "Banking, finance, insurance",
+    "Insurance": "Banking, finance, insurance",
 }
-OTHER_INDUSTRY = "Autres secteurs"
-INDUSTRY_ORDER = ["Éditeur de logiciels", "ESN et services informatiques", "Public, recherche, enseignement",
-                  "Banque, finance, assurance", OTHER_INDUSTRY]
+OTHER_INDUSTRY = "Other sectors"
+INDUSTRY_ORDER = ["Software publishers", "IT services and consulting", "Public sector, research, education",
+                  "Banking, finance, insurance", OTHER_INDUSTRY]
 
 # Filter / breakdown name shown in the app -> column added by add_profile_columns, with its order.
 PROFILE_DIMENSIONS = {
-    "Rôle dans le choix des outils": ("PurchaseRole", ROLE_ORDER),
-    "Taille de l'organisation": ("OrgSizeGroup", ORG_SIZE_ORDER),
-    "Secteur": ("IndustryGroup", INDUSTRY_ORDER),
-    "Expérience professionnelle": ("ExperienceBand", population.EXPERIENCE_LABELS),
+    "Role in choosing tools": ("PurchaseRole", ROLE_ORDER),
+    "Organisation size": ("OrgSizeGroup", ORG_SIZE_ORDER),
+    "Sector": ("IndustryGroup", INDUSTRY_ORDER),
+    "Professional experience": ("ExperienceBand", population.EXPERIENCE_LABELS),
 }
 
 
@@ -167,7 +167,7 @@ def solutions_by_group(df: pd.DataFrame, dimension: str) -> pd.DataFrame:
 
 
 def intervals_apart(a: pd.Series, b: pd.Series) -> bool:
-    """True when the 95 % intervals of two rows (with ci_low / ci_high) do not overlap."""
+    """True when the 95% intervals of two rows (with ci_low / ci_high) do not overlap."""
     return bool(a["ci_low"] > b["ci_high"] or b["ci_low"] > a["ci_high"])
 
 
