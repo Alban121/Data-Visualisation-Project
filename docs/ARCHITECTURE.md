@@ -69,7 +69,7 @@ Chaque axe ajoute une ligne à ce tableau (voir « Axes » plus bas).
 |---|---|---|
 | Réponses brutes d'une année | `ui.common.get_survey` (`@st.cache_data`) | Les réponses sont lues une fois par année et sélection de colonnes, puis partagées entre pages et utilisateurs. |
 | Réponses France + Europe de l'Ouest avec zone et tranche | `ui.common.get_zoned_survey` (`@st.cache_data`) | Évite de refaire le filtrage à chaque interaction. L'accueil et l'axe 4 demandent les seules colonnes qu'ils utilisent. |
-| Valeurs des filtres de chaque page | `st.session_state`, dans un dictionnaire par axe (ex. `axe2_filters`) | Streamlit oublie l'état d'un widget quand sa page n'est plus affichée : chaque page recopie les valeurs choisies dans ce dictionnaire et s'en sert comme valeurs par défaut, pour les retrouver en revenant. Les clés sont préfixées par l'axe (`axe2_…`) pour ne pas se mélanger. |
+| Valeurs des filtres de chaque page | `st.session_state`, dans un dictionnaire par axe (ex. `axe2_filters`, `axe6_filters`) | Streamlit oublie l'état d'un widget quand sa page n'est plus affichée : chaque page recopie les valeurs choisies dans ce dictionnaire et s'en sert comme valeurs par défaut, pour les retrouver en revenant. Les clés sont préfixées par l'axe (`axe2_…`) pour ne pas se mélanger. |
 | Bouton « Réinitialiser les filtres » | `st.session_state`, un compteur par axe (ex. `axe2_filters_version`) | Technique de l'app Olist du cours : le compteur fait partie de la clé de chaque widget ; l'incrémenter fait redessiner les filtres avec leurs valeurs par défaut. |
 
 Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils prennent quelques millisecondes.
@@ -78,8 +78,18 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 
 | Axe | Page | Analyse | Figures | Tests |
 |---|---|---|---|---|
-| *(à compléter par chaque membre)* | | | | |
+| 1. IA générative : Mistral face aux modèles américains | `pages/1_IA_generative.py` | `so_app/llm.py` : `filter_respondents`, `usage_and_intent`, `loyalty`, `alongside_us_vendors`, `wilson_interval`, `key_figures` | `so_app/llm_charts.py` : `fig_france_vs_europe`, `fig_used_vs_wanted`, `fig_loyalty`, `fig_alongside_us` | `tests/test_llm.py` |
+| 2. Agents de code (LindaMinet) | `pages/2_Agents_de_code.py` | `so_app/agents.py` : `usage_and_intent`, `france_vs_europe`, `retention`, `agents_per_user`, `companions`, `share_by_segment`, `key_figures` | `so_app/agents_charts.py` : `fig_france_vs_europe`, `fig_used_vs_wanted`, `fig_retention`, `fig_agents_per_user`, `fig_share_by_segment` | `tests/test_agents.py` |
 | 4. Écosystème Microsoft et logiciels libres | `pages/4_Microsoft_et_logiciels_libres.py` | `so_app/microsoft.py` | `so_app/microsoft_charts.py` | `tests/test_microsoft.py` |
+| 5. Réticences envers l'IA (paulfvt) | `pages/5_Reticences_IA.py` | `so_app/reticences.py` | `so_app/reticences_charts.py` | `tests/test_reticences.py` |
+| 6. Qui choisit les solutions françaises ? (Alban121) | `pages/6_Qui_choisit_les_solutions_francaises.py` | `so_app/choix.py` (reprend `filter_respondents` et `wilson_interval` de `so_app/reticences.py`) | `so_app/choix_charts.py` | `tests/test_choix.py` |
+| *(autres axes : à compléter par chaque membre)* | | | | |
+
+Détail de l'axe 2 : décision [0009](../Decisions/0009-axe2-definitions.md), brief
+[`docs/axes/axe2-agents-de-code.md`](axes/axe2-agents-de-code.md), exploration `notebooks/axe2_agents_de_code.ipynb`.
+Filtres de l'axe 2 dans `st.session_state` : `axe2_filters` (valeurs choisies, retrouvées en revenant sur la page),
+`axe2_filters_version` (compteur du bouton de remise à zéro), les widgets `axe2_<filtre>_<version>`, et
+`axe2_segment` (groupe de comparaison de l'onglet « Les utilisateurs »).
 
 L'axe 4 charge uniquement les colonnes d'usage, de pays et d'expérience via `get_zoned_survey`. Cette lecture limite
 la mémoire nécessaire pour comparer les deux éditions. La page applique le filtre d'expérience et fait calculer les

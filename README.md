@@ -43,17 +43,17 @@ Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'
 
 | Axe d'analyse | Membre | Branche |
 |---|---|---|
-| 1. IA générative : Mistral face aux modèles américains | *À compléter* | *À compléter* |
-| 2. Agents de code : Mistral Vibe face à Copilot et Claude Code | *À compléter* | *À compléter* |
+| 1. IA générative : Mistral face aux modèles américains | LuanaDeduit | axe/ia-generative-mistral-LuanaDeduit |
+| 2. Agents de code : Mistral Vibe face à Copilot et Claude Code | LindaMinet | `axe/agents-de-code-LindaMinet` |
 | 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains | jerrywng | axe/cloud-ovh-scaleway-jerrywng |
 | 4. Écosystème Microsoft face au libre | Sacha Kefif (`SachaKefif`) | `axe/microsoft-logiciels-libres-SachaKefif` |
 | 5. Réticences envers l'IA | Paul FIEVET | axe/reticences-ia-paulfvt |
-| 6. Qui choisit les solutions françaises ? | *À compléter* | *À compléter* |
+| 6. Qui choisit les solutions françaises ? | Alban121 | axe/qui-choisit-solutions-francaises-Alban121 |
 
 L'axe 4 compare les langages, les bases de données et les technologies web utilisés en France et en Europe de
 l'Ouest. Dans le menu Streamlit, **Microsoft et logiciels libres** donne accès aux usages 2026, aux co-usages de
 deux outils et à la comparaison avec 2025. Les filtres portent sur la famille de technologies et l'expérience
-professionnelle. [Décision 0011](Decisions/0011-axe4-microsoft-logiciels-libres.md) ·
+professionnelle. [Décision 0013](Decisions/0013-axe4-microsoft-logiciels-libres.md) ·
 [Harmonisation](docs/HARMONISATION.md#axe-4--écosystème-microsoft-et-logiciels-libres) ·
 [Notebook d'exploration](notebooks/axe4_microsoft_logiciels_libres.ipynb)
 
