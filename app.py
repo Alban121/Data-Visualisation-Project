@@ -14,7 +14,7 @@ from so_app import dashboard, dashboard_charts, population
 from so_app.style import pct, ratio
 from ui import common
 
-st.set_page_config(page_title="Accueil · Développeurs en France et solutions françaises", page_icon="🇫🇷",
+st.set_page_config(page_title="Home · Developers in France and French solutions", page_icon="🇫🇷",
                    layout="wide")
 
 try:
@@ -24,12 +24,12 @@ except FileNotFoundError as error:
 
 # Title = the message (decision 0003, wording of decision 0015), computed so it always matches the figures.
 st.title(dashboard.message(survey))
-st.caption("Pour la DINUM · Stack Overflow Developer Survey 2026 · répondants de France et d'Europe de l'Ouest "
-           "(11 pays, France exclue) · volontaires d'une enquête en ligne")
+st.caption("For the DINUM · Stack Overflow Developer Survey 2026 · respondents in France and Western Europe "
+           "(11 countries, France excluded) · volunteers of an online survey")
 st.markdown(
-    "**La question de la DINUM :** les développeurs en France sont-ils prêts à adopter des solutions françaises, "
-    "et où faut-il pousser ? **Réponse des données :** ils les adoptent nettement plus que leurs voisins, mais "
-    "le plus souvent en complément des solutions américaines."
+    "**The DINUM's question:** are developers in France ready to adopt French solutions, and where should it "
+    "push? **What the data says:** they use them far more than their neighbours, but mostly alongside American "
+    "solutions."
 )
 common.volunteer_note()
 
@@ -48,11 +48,15 @@ together = dashboard.alongside_us(survey).set_index("solution")
 cols = st.columns(len(gap))
 for col, row in zip(cols, gap.itertuples()):
     col.metric(f"{row.solution} · France", pct(row.share_fr, 1),
-               delta=f"× {ratio(row.ratio)} vs Europe de l'Ouest" if row.clear_gap else None,
+               delta=f"× {ratio(row.ratio)} vs Western Europe" if row.clear_gap else None,
                delta_color="off",
-               help=f"{row.k_fr} répondants sur {row.n_fr} en France ; {pct(row.share_eo, 1)} en Europe de l'Ouest "
-                    f"({row.k_eo} sur {row.n_eo}).")
-    col.caption(f"{row.family} · avec une solution américaine : {pct(together.loc[row.solution, 'share_with_us'])}")
+               help=f"{row.k_fr} of {row.n_fr:,} respondents in France; {pct(row.share_eo, 1)} in Western Europe "
+                    f"({row.k_eo} of {row.n_eo:,}).")
+    # Population under every number (rigour requirement 1 of the brief): visible, not only in the tooltip.
+    col.caption(f"{row.family} · 2026 · n = {row.n_fr:,} in France, {row.n_eo:,} in Western Europe "
+                f"(answered the question) · with an American solution: "
+                f"{pct(together.loc[row.solution, 'share_with_us'])} of {together.loc[row.solution, 'n_users']} "
+                "users in France")
 
 # ---------------------------------------------------------------------------
 # The two figures behind the message
@@ -60,20 +64,20 @@ for col, row in zip(cols, gap.itertuples()):
 
 _, fig_col, _ = st.columns([1, 6, 1])  # one figure per row, readable width
 with fig_col:
-    st.subheader("1. Une adoption bien plus forte en France")
+    st.subheader("1. Much higher adoption in France")
     show(dashboard_charts.fig_france_vs_europe(survey))
     distinct = dashboard.distinct_respondents(survey)
     common.population_caption(population.Population(
-        "répondants de France et d'Europe de l'Ouest ayant répondu à au moins une des trois questions (modèles "
-        f"d'IA, agents de code, cloud) : {distinct['answered_fr']} en France, {distinct['answered_eo']} en Europe "
-        "de l'Ouest ; chaque part a son propre dénominateur, écrit sous la figure",
+        "respondents in France and Western Europe who answered at least one of the three questions (AI models, "
+        f"coding agents, cloud): {distinct['answered_fr']:,} in France, {distinct['answered_eo']:,} in Western "
+        "Europe; each share has its own denominator, written under the figure",
         2026, distinct["answered_fr"] + distinct["answered_eo"]))
 
-    st.subheader("2. Mais surtout en complément des solutions américaines")
+    st.subheader("2. But mostly alongside American solutions")
     show(dashboard_charts.fig_alongside_us(survey))
     common.population_caption(population.Population(
-        "répondants en France utilisant au moins une des quatre solutions françaises ; l'effectif de chaque "
-        "solution est écrit au bout de sa barre", 2026, distinct["users_fr"]))
+        "respondents in France using at least one of the four French solutions; the count of each solution is "
+        "written at the end of its bar", 2026, distinct["users_fr"]))
 
 st.markdown("\n".join(f"- {line}" for line in dashboard.summary_lines(survey)))
 
@@ -82,28 +86,28 @@ st.markdown("\n".join(f"- {line}" for line in dashboard.summary_lines(survey)))
 # ---------------------------------------------------------------------------
 
 st.divider()
-st.subheader("Où pousser ? Les six axes d'analyse")
-st.caption("Chaque axe a ses filtres et ses vues pour explorer vos propres questions.")
+st.subheader("Where to push? The six analysis axes")
+st.caption("Each axis has its own filters and views to explore your own questions.")
 for left_axis, right_axis in zip(dashboard.AXES[0::2], dashboard.AXES[1::2]):
     c1, c2 = st.columns(2)
     for col, axis in ((c1, left_axis), (c2, right_axis)):
         with col.container(border=True):
-            st.page_link(axis.page, label=f"Axe {axis.number} · {axis.title}", icon="➡️")
+            st.page_link(axis.page, label=f"Axis {axis.number} · {axis.title}", icon="➡️")
             st.write(axis.finding)
 
-with st.expander("Méthode et limites"):
+with st.expander("Method and limits"):
     st.markdown(
         f"""
-- **Source** : Stack Overflow Developer Survey 2026, colonnes `LLMHaveWorkedWith`, `AICodeAgentHaveWorkedWith`,
-  `CloudPlatHaveWorkedWith`. Populations de la décision 0004 (France / Europe de l'Ouest, tous statuts).
-- **Dénominateur** : pour chaque part, les répondants de la zone qui ont répondu à la question de la famille.
-- **Rapport France / Europe** : écrit seulement quand les intervalles de confiance à 95 % ne se chevauchent pas.
-- **« Avec une solution américaine »** : l'utilisateur cite aussi au moins une solution américaine de la même famille
-  (mêmes listes que les axes 1 et 3 ; agents de code : liste de la décision 0015).
-- **Seuil** : sous {population.MIN_N} répondants, une barre est hachurée (décision 0008).
-- **Pas de comparaison avec 2025 ici** : elle demande une harmonisation écrite des questions, qui n'existe que pour
-  l'axe 4 (`docs/HARMONISATION.md`).
-- **Observation, pas cause** : l'enquête montre des usages, pas leurs raisons (prix, langue, souveraineté, consigne de
-  l'employeur).
+- **Source**: Stack Overflow Developer Survey 2026, columns `LLMHaveWorkedWith`, `AICodeAgentHaveWorkedWith`,
+  `CloudPlatHaveWorkedWith`. Populations of decision 0004 (France / Western Europe, all employment statuses).
+- **Denominator**: for each share, respondents of the zone who answered the question of the family.
+- **France / Western Europe ratio**: written only when the 95% confidence intervals do not overlap.
+- **"With an American solution"**: the user also cites at least one American solution of the same family
+  (same lists as axes 1 and 3; coding agents: list of decision 0015).
+- **Threshold**: below {population.MIN_N} respondents, a bar is hatched (decision 0008).
+- **No comparison with 2025 here**: it requires a written harmonisation of the questions, which only exists for
+  axis 4 (`docs/HARMONISATION.md`).
+- **Observation, not cause**: the survey shows uses, not their reasons (price, language, sovereignty, employer's
+  choice).
 """
     )

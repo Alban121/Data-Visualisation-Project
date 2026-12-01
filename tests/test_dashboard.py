@@ -49,9 +49,9 @@ def test_alongside_us(survey):
 
 def test_message_follows_the_data(survey):
     text = dashboard.message(survey)
-    assert text.startswith("En France,") and "Europe de l'Ouest" in text
-    # Here one solution is used alongside an American one by only half of its users: not "le plus souvent".
-    assert "pas toujours en complément" in text
+    assert text.startswith("In France,") and "Western Europe" in text
+    # Here one solution is used alongside an American one by only half of its users: not "mostly".
+    assert "not always alongside" in text
 
 
 def test_axes_point_to_existing_pages():

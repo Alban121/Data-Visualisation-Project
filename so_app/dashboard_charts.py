@@ -58,7 +58,7 @@ def fig_france_vs_europe(df: pd.DataFrame) -> plt.Figure:
             ax.errorbar(share, i + dy, xerr=[[max(0.0, share - low)], [max(0.0, high - share)]], fmt="none",
                         ecolor=TEXT, capsize=2.5, lw=0.9)
             ax.text(high + 0.006, i + dy, pct(share, 1), va="center", fontsize=8.5, color=colour)
-        note = f"× {ratio(row.ratio)}" if row.clear_gap else "pas d'écart net"
+        note = f"× {ratio(row.ratio)}" if row.clear_gap else "no clear gap"
         ax.text(table[["high_fr", "high_eo"]].max().max() + 0.075, i, note, va="center", fontsize=10,
                 fontweight="bold", color=HIGHLIGHT if row.clear_gap else CONTEXT_DARK)
     ax.set_yticks(range(len(table)), _labels(table))
@@ -66,20 +66,20 @@ def fig_france_vs_europe(df: pd.DataFrame) -> plt.Figure:
     ax.set_xticks([])
     ax.set_xlim(0, table[["high_fr", "high_eo"]].max().max() + 0.13)
     handles = [Line2D([], [], marker="s", ls="", color=HIGHLIGHT, label="France"),
-               Line2D([], [], marker="s", ls="", color=CONTEXT_DARK, label="Europe de l'Ouest")]
+               Line2D([], [], marker="s", ls="", color=CONTEXT_DARK, label="Western Europe")]
     ax.legend(handles=handles, frameon=False, loc="upper left", bbox_to_anchor=(0, 0), ncol=2, fontsize=8.5)
 
     clear = table[table["clear_gap"]]
     if len(clear) == len(table):
-        title = (f"Les {len(table)} solutions françaises suivies sont {ratio(clear['ratio'].min())} à "
-                 f"{ratio(clear['ratio'].max(), 0)} fois plus utilisées en France qu'en Europe de l'Ouest")
+        title = (f"The {len(table)} French solutions tracked are used {ratio(clear['ratio'].min())} to "
+                 f"{ratio(clear['ratio'].max(), 0)} times more in France than in Western Europe")
     else:
-        title = "Utilisation des solutions françaises en France et en Europe de l'Ouest"
+        title = "Use of French solutions in France and in Western Europe"
     _title(ax, title)
     n_text = ", ".join(f"{r.solution} {r.n_fr} / {r.n_eo}" for r in table.drop_duplicates("family").itertuples())
-    return _finish(fig, "Population : répondants de chaque zone ayant répondu à la question de la famille "
-                        f"(n France / Europe de l'Ouest : {n_text}). Traits : intervalle de confiance à 95 %. "
-                        "« × » : rapport France / Europe, écrit seulement si les intervalles ne se chevauchent pas.")
+    return _finish(fig, "Population: respondents of each zone who answered the question of the family "
+                        f"(n France / Western Europe: {n_text}). Lines: 95% confidence interval. "
+                        "\"×\": France / Western Europe ratio, written only when the intervals do not overlap.")
 
 
 def fig_alongside_us(df: pd.DataFrame, zone: str = population.FRANCE) -> plt.Figure:
@@ -87,12 +87,12 @@ def fig_alongside_us(df: pd.DataFrame, zone: str = population.FRANCE) -> plt.Fig
     table = dashboard.alongside_us(df, zone)
     fig, ax = plt.subplots(figsize=(8, 3.6))
     for i, row in enumerate(table.itertuples()):
-        ax.barh(i, 1, color="#EFEFEF", height=0.6)  # 100 % track: what is left is "French solution only"
+        ax.barh(i, 1, color="#EFEFEF", height=0.6)  # 100% track: what is left is "French solution only"
         ax.barh(i, row.share_with_us, color=CONTEXT_DARK, height=0.6,
                 hatch=None if row.reliable else "///", edgecolor="white")
         ax.text(row.share_with_us - 0.01, i, pct(row.share_with_us), va="center", ha="right", color="white",
                 fontsize=9.5, fontweight="bold")
-        ax.text(1.01, i, f"{row.n_with_us} sur {row.n_users}" + ("" if row.reliable else " (fragile)"),
+        ax.text(1.01, i, f"{row.n_with_us} of {row.n_users}" + ("" if row.reliable else " (fragile)"),
                 va="center", fontsize=8.5, color=TEXT)
     ax.set_yticks(range(len(table)), _labels(table))
     ax.invert_yaxis()
@@ -101,8 +101,8 @@ def fig_alongside_us(df: pd.DataFrame, zone: str = population.FRANCE) -> plt.Fig
 
     rows = table.set_index("solution")
     high, low = rows["share_with_us"].idxmax(), rows["share_with_us"].idxmin()
-    _title(ax, f"{zone} : {pct(rows.loc[high, 'share_with_us'])} des utilisateurs de {high} utilisent aussi une "
-               f"solution américaine, {pct(rows.loc[low, 'share_with_us'])} pour {low}")
-    return _finish(fig, f"Population : utilisateurs de chaque solution ({zone}). Barre grise : utilisent aussi au "
-                        "moins une solution américaine de la même famille (listes dans la décision 0015). "
-                        "Partie claire : aucune solution américaine de la famille.")
+    _title(ax, f"{zone}: {pct(rows.loc[high, 'share_with_us'])} of {high} users also use an American "
+               f"solution, {pct(rows.loc[low, 'share_with_us'])} for {low}")
+    return _finish(fig, f"Population: users of each solution ({zone}). Grey bar: also use at least one American "
+                        "solution of the same family (lists in decision 0015). Light part: no American solution "
+                        "of the family.")
