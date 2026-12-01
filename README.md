@@ -48,7 +48,7 @@ Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'
 | 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains | jerrywng | axe/cloud-ovh-scaleway-jerrywng |
 | 4. Écosystème Microsoft face au libre | *À compléter* | *À compléter* |
 | 5. Réticences envers l'IA | Paul FIEVET | axe/reticences-ia-paulfvt |
-| 6. Qui choisit les solutions françaises ? | *À compléter* | *À compléter* |
+| 6. Qui choisit les solutions françaises ? | Alban121 | axe/qui-choisit-solutions-francaises-Alban121 |
 
 ## Livrables
 
