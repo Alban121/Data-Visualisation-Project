@@ -54,5 +54,6 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0006](0006-fichier-remarques.md) | Les remarques du groupe sont centralisées dans `remarques.md` | Acceptée |
 | [0007](0007-socle-technique.md) | Socle technique : outils, structure des fichiers et cache | Proposée |
 | [0008](0008-seuil-effectif-minimal.md) | Seuil d'effectif minimal : 30 répondants | Proposée |
+| [0009](0009-axe2-definitions.md) | Axe 2 (agents de code) : indicateurs, filtres et absence de comparaison 2025 | Acceptée |
 | [0010](0010-axe5-definitions.md) | Axe 5 (réticences envers l'IA) : indicateurs, groupes de profils, pas de 2025 | Acceptée |
 | [0011](0011-axe1-definitions.md) | Axe 1 (IA générative) : indicateurs, filtres et comparaison 2025 reportée | Proposée |
