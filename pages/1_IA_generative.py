@@ -197,7 +197,7 @@ with tab_data:
 - **Fournisseurs américains** : {", ".join(llm.US_VENDORS)}.
 - **Seuil** : sous {population.MIN_N} répondants, un chiffre est hachuré ou signalé comme fragile (décision 0008).
 - **Pas de comparaison avec 2025** dans cette version : elle demande une harmonisation des listes de réponses
-  écrite dans `docs/HARMONISATION.md` (décision 0010).
+  écrite dans `docs/HARMONISATION.md` (décision 0011).
 - **Observation, pas cause** : l'enquête montre qui utilise quoi, pas pourquoi (prix, langue, souveraineté,
   consigne de l'employeur). Les répondants sont des volontaires, pas l'ensemble des développeurs.
 """
