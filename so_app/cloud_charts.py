@@ -1,283 +1,286 @@
-"""Figures of axis 3 (Cloud platforms: OVHcloud & Scaleway vs US hyperscalers), built with matplotlib."""
-
 from __future__ import annotations
-
 import textwrap
-
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.patches import Patch
-
 from so_app import cloud, population
 
-HIGHLIGHT = "#D9480F"  # France / French cloud
-CONTEXT = "#BDBDBD"  # Secondary / other platforms
-CONTEXT_DARK = "#6E6E6E"  # Western Europe / Current non-FR
-TEXT = "#333333"
-SOURCE = "Source: Stack Overflow Developer Survey 2026, questions CloudPlatHaveWorkedWith / CloudPlatWantToWorkWith."
-
-plt.rcParams.update(
-    {
-        "font.size": 10,
-        "axes.titlesize": 12,
-        "axes.titleweight": "bold",
-        "axes.titlelocation": "left",
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.spines.left": False,
-        "axes.spines.bottom": False,
-        "figure.dpi": 110,
-    }
-)
+HIGHLIGHT = '#D9480F'
+CONTEXT = '#BDBDBD'
+CONTEXT_DARK = '#6E6E6E'
+TEXT = '#253142'
+SOURCE = 'Source: Stack Overflow Developer Survey 2026 · ODbL 1.0.'
 
 
-def pct(x: float, digits: int = 1) -> str:
-    """English percentage: 19.8%."""
-    if pd.isna(x):
-        return "–"
-    return f"{x * 100:.{digits}f}%"
+def pct(x, digits=1):
+    return 'N/A' if pd.isna(x) else f'{x:.{digits}%}'
 
 
-def _wrap(label: str, width: int = 24) -> str:
-    return textwrap.fill(str(label), width)
+def _figure(size):
+    fig, ax = plt.subplots(figsize=size, dpi=145, facecolor='white')
+    ax.set_facecolor('white')
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.tick_params(length=0, labelcolor=TEXT, labelsize=10)
+    ax.set_xticks([])
+    return fig, ax
 
 
-def _title(ax: plt.Axes, text: str) -> None:
-    ax.set_title(textwrap.fill(text, 66), pad=12)
-
-
-def _finish(fig: plt.Figure, ax: plt.Axes, source_text: str, fragile: bool) -> plt.Figure:
-    ax.tick_params(length=0)
-    note = f"{SOURCE} {source_text}"
+def _finish(fig, ax, title, note, fragile=False):
+    ax.set_title(textwrap.fill(title, 82), loc='left', fontsize=13, fontweight='bold', color=TEXT, pad=15)
     if fragile:
-        note += f" Hatched bars: fewer than {population.MIN_N} respondents (fragile estimate)."
-    fig.text(0.01, 0.005, textwrap.fill(note, 120), fontsize=8, color="#777777", ha="left", va="bottom")
-    fig.tight_layout(rect=(0, 0.08, 1, 1))
+        note += f' Hatched = fewer than {population.MIN_N} respondents; interpret cautiously.'
+    footer = textwrap.fill(f'{SOURCE} {note}', 112)
+    fig.text(.025, .018, footer, fontsize=8, color=CONTEXT_DARK, va='bottom')
+    bottom = max(.13, (len(footer.splitlines()) * .15 + .12) / fig.get_figheight())
+    fig.tight_layout(rect=(0.015, bottom, .985, .99))
     return fig
 
 
-def title_platforms_by_zone(shares: pd.DataFrame) -> str:
-    """Dynamic finding title for Figure 1."""
-    ovh = shares[shares["platform"] == "OVHcloud"].set_index("Zone")
-    if not {population.FRANCE, population.WESTERN_EUROPE} <= set(ovh.index):
-        return "Cloud platform adoption in France and Western Europe"
-    fr, eo = ovh.loc[population.FRANCE, "share"], ovh.loc[population.WESTERN_EUROPE, "share"]
-    if not cloud.gap_is_clear(shares, "OVHcloud"):
-        return f"OVHcloud: {pct(fr)} in France vs {pct(eo)} in Western Europe (no significant gap with current filters)"
-    ratio = (fr / eo) if eo > 0 else 0
-    if ratio >= 2:
-        return f"In France, OVHcloud is used {ratio:.1f}x more than in Western Europe ({pct(fr)} vs {pct(eo)})"
-    return f"OVHcloud reaches {pct(fr)} in France, compared to {pct(eo)} in Western Europe"
+def title_platforms_by_zone(shares):
+    ovh = shares[shares.platform.eq('OVHcloud')].set_index('Zone')
+    if ovh.empty:
+        return 'Reported use of selected cloud providers'
+    if not set(population.ZONES).issubset(ovh.index):
+        return 'OVHcloud: comparison unavailable for one region'
+    fr, we = (ovh.loc[z] for z in population.ZONES)
+    if not (fr.reliable and we.reliable):
+        return f'OVHcloud: {pct(fr.share)} vs {pct(we.share)} — small sample'
+    if we.share > 0 and fr.share / we.share >= 2:
+        return f'OVHcloud is reported {fr.share / we.share:.1f}× as often in France'
+    return f'OVHcloud: {pct(fr.share)} in France vs {pct(we.share)} in Western Europe'
 
 
-def fig_platforms_by_zone(shares: pd.DataFrame) -> plt.Figure:
-    """Figure 1: Cloud platforms usage share, France vs Western Europe."""
-    ordered = list(cloud.DEFAULT_PLATFORMS)[::-1]
-    labels_y = [cloud.SHORT_LABELS.get(p, p) for p in ordered]
+def _bar(ax, y, value, color, reliable, height=.32, ci=None, label=None):
+    if pd.isna(value):
+        ax.text(.008, y, 'N/A', va='center', color=CONTEXT_DARK, fontsize=9)
+        return
+    ax.barh(y, value, height=height, color=color, hatch=None if reliable else '///', edgecolor='white')
+    end = value
+    if ci is not None:
+        low, high = ci
+        ax.errorbar(value, y, xerr=[[max(0,value-low)], [max(0,high-value)]], fmt='none', ecolor=TEXT, capsize=2, lw=.85)
+        end = high
+    ax.text(end+.012, y, label or pct(value), va='center', color=TEXT, fontsize=9)
 
-    fig, ax = plt.subplots(figsize=(8.8, 5.0))
-    height = 0.38
+
+def fig_platforms_by_zone(shares, show_ci=False):
+    fig, ax = _figure((9.4, 5.3))
+    ordered = list(cloud.DEFAULT_PLATFORMS)
     fragile = False
-    max_val = 0.0
-
-    for offset, zone, colour in [
-        (height / 2, population.FRANCE, HIGHLIGHT),
-        (-height / 2, population.WESTERN_EUROPE, CONTEXT_DARK),
-    ]:
-        rows = shares[shares["Zone"] == zone].set_index("platform")
-        for i, plat in enumerate(ordered):
-            if plat not in rows.index:
-                continue
-            row = rows.loc[plat]
-            val = float(row["share"]) if pd.notna(row["share"]) else 0.0
-            max_val = max(max_val, val)
-            hatch = None if row["reliable"] else "///"
-            fragile |= not row["reliable"]
-            ax.barh(i + offset, val, height=height, color=colour, hatch=hatch, edgecolor="white")
-            ax.text(val + 0.006, i + offset, pct(row["share"]), va="center", fontsize=8.5, color=TEXT)
-
-    ax.set_yticks(range(len(ordered)), [_wrap(lbl) for lbl in labels_y])
-    ax.set_xticks([])
-    ax.set_xlim(0, max(0.25, max_val * 1.18))
-    _title(ax, title_platforms_by_zone(shares))
-
-    n = shares.groupby("Zone")["n_answered"].first()
-    legend_labels = [
-        f"{cloud.ZONE_LABELS_EN.get(z, z)} (n = {int(n.get(z, 0)):,})" for z in population.ZONES
-    ]
-    ax.legend(
-        handles=[Patch(color=HIGHLIGHT), Patch(color=CONTEXT_DARK)],
-        labels=legend_labels,
-        frameon=False,
-        loc="lower right",
-    )
-    return _finish(
-        fig,
-        ax,
-        "Multiple-choice question: shares exceed 100%. Denominator: respondents in each zone who answered CloudPlatHaveWorkedWith.",
-        fragile,
-    )
+    maxval = 0
+    for z, offset, color in [(population.FRANCE,-.18,HIGHLIGHT),(population.WESTERN_EUROPE,.18,CONTEXT)]:
+        sub = shares[shares.Zone.eq(z)].set_index('platform')
+        for i,p in enumerate(ordered):
+            if p not in sub.index: continue
+            r = sub.loc[p]
+            fragile |= not bool(r.reliable)
+            ci = (r.ci_low,r.ci_high) if show_ci else None
+            maxval = max(maxval,r.ci_high if show_ci else r.share)
+            _bar(ax,i+offset,r.share,color,r.reliable,ci=ci)
+    ax.set_yticks(range(len(ordered)),[cloud.SHORT_LABELS[p] for p in ordered])
+    ax.invert_yaxis(); ax.set_xlim(0,max(.25,maxval+.12))
+    n=shares.groupby('Zone').n_answered.first()
+    ax.legend(handles=[Patch(color=c,label=f'{cloud.ZONE_LABELS_EN[z]} · n = {int(n.get(z,0)):,}') for z,c in zip(population.ZONES,[HIGHLIGHT,CONTEXT])],loc='upper center',bbox_to_anchor=(.5,-.025),ncol=2,frameon=False,fontsize=9)
+    note='Past-year question respondents by zone; selected options only, multiple answers allowed.'
+    if show_ci: note+=' Whiskers: Wilson 95% intervals (model-based, not population representativeness).'
+    return _finish(fig,ax,title_platforms_by_zone(shares),note,fragile)
 
 
-def fig_cooccurrence(cooc: pd.DataFrame) -> plt.Figure:
-    """Figure 2: Among French cloud users (OVHcloud/Scaleway), share also using AWS/Azure/GCP."""
-    fr_row = cooc[cooc["Zone"] == population.FRANCE]
-    fig, ax = plt.subplots(figsize=(8.8, 3.0))
-    fragile = False
-
-    if fr_row.empty or fr_row.iloc[0]["n_french_cloud"] == 0:
-        ax.text(0.5, 0.5, "No OVHcloud or Scaleway users match the current filters.", ha="center", va="center")
-        ax.set_xticks([])
-        ax.set_yticks([])
-        return _finish(fig, ax, "Sub-population: respondents in France using OVHcloud or Scaleway.", False)
-
-    row = fr_row.iloc[0]
-    fragile = not bool(row["reliable"])
-    hatch = None if row["reliable"] else "///"
-
-    categories = [
-        "French cloud only\n(OVHcloud / Scaleway)",
-        "French cloud + US hyperscaler\n(AWS, Azure, or Google Cloud)",
-    ]
-    values = [float(row["share_only_french"]), float(row["share_with_us"])]
-    counts = [int(row["n_only_french"]), int(row["n_with_us"])]
-    colours = [CONTEXT, HIGHLIGHT]
-
-    for i, (val, cnt, col) in enumerate(zip(values, counts, colours)):
-        ax.barh(i, val, height=0.55, color=col, hatch=hatch, edgecolor="white")
-        ax.text(
-            val + 0.012,
-            i,
-            f"{pct(val, 0)}  ({cnt}/{int(row['n_french_cloud'])})",
-            va="center",
-            fontsize=9.5,
-            color=TEXT,
-        )
-
-    ax.set_yticks(range(len(categories)), categories)
-    ax.set_xticks([])
-    ax.set_xlim(0, 1.18)
-    _title(
-        ax,
-        f"In France, {pct(row['share_with_us'], 0)} of OVHcloud or Scaleway users also rely on a US hyperscaler",
-    )
-    return _finish(
-        fig,
-        ax,
-        f"Sub-population: respondents in France using OVHcloud or Scaleway (n = {int(row['n_french_cloud'])}).",
-        fragile,
-    )
+def fig_cooccurrence(cooc):
+    fig,ax=_figure((9.4,3.3)); fragile=False
+    rows=cooc.set_index('Zone'); labels=[]
+    for i,z in enumerate(population.ZONES):
+        r=rows.loc[z] if z in rows.index else None
+        n=int(r.n_french_cloud) if r is not None else 0
+        labels.append(f'{cloud.ZONE_LABELS_EN[z]}\nn = {n:,}')
+        if not n:
+            ax.text(.02,i,'No French-provider users',va='center',color=CONTEXT_DARK); continue
+        fragile |= not bool(r.reliable)
+        a=float(r.share_with_us); b=1-a
+        for x,w,c,k in [(0,a,HIGHLIGHT,int(r.n_with_us)),(a,b,CONTEXT,int(r.n_only_french))]:
+            ax.barh(i,w,left=x,height=.48,color=c,edgecolor='white',hatch=None if r.reliable else '///')
+            if w>=.16: ax.text(x+w/2,i,f'{pct(w,0)} · {k}',ha='center',va='center',color='white' if c==HIGHLIGHT else TEXT,fontsize=10,fontweight='bold')
+            elif w>0: ax.text(x+w/2,i+.33,f'{pct(w,0)} ({k})',ha='center',va='center',fontsize=8,color=TEXT)
+    ax.set_yticks(range(2),labels); ax.invert_yaxis(); ax.set_xlim(0,1.02)
+    ax.legend(handles=[Patch(color=HIGHLIGHT,label='Also report AWS / Azure / Google Cloud'),Patch(color=CONTEXT,label='None of those three reported')],loc='upper center',bbox_to_anchor=(.5,-.08),frameon=False,fontsize=9)
+    fr=rows.loc[population.FRANCE] if population.FRANCE in rows.index else None
+    title=f'{pct(fr.share_with_us,0)} of French-provider users in France also report a US hyperscaler' if fr is not None and fr.n_french_cloud else 'Co-use of selected US hyperscalers'
+    if fr is not None and 0<fr.n_french_cloud<population.MIN_N: title+=' (small sample)'
+    return _finish(fig,ax,title,'Among past-year OVHcloud or Scaleway users in each zone. Other providers may also be used.',fragile)
 
 
-def fig_have_vs_want(merged: pd.DataFrame, zone: str) -> plt.Figure:
-    """Figure 3: Current usage (HaveWorkedWith) vs Desired next year (WantToWorkWith) in selected zone."""
-    ordered = list(cloud.DEFAULT_PLATFORMS)[::-1]
-    sub = merged[merged["Zone"] == zone].set_index("platform")
-    zone_en = cloud.ZONE_LABELS_EN.get(zone, zone)
-
-    fig, ax = plt.subplots(figsize=(8.8, 5.0))
-    height = 0.38
-    fragile = False
-    max_val = 0.0
-
-    for i, plat in enumerate(ordered):
-        if plat not in sub.index:
-            continue
-        row = sub.loc[plat]
-        v_have = float(row["share_have"]) if pd.notna(row["share_have"]) else 0.0
-        v_want = float(row["share_want"]) if pd.notna(row["share_want"]) else 0.0
-        max_val = max(max_val, v_have, v_want)
-
-        rel_have = bool(row["reliable_have"]) if pd.notna(row["reliable_have"]) else False
-        rel_want = bool(row["reliable_want"]) if pd.notna(row["reliable_want"]) else False
-        fragile |= (not rel_have) or (not rel_want)
-
-        col_have = HIGHLIGHT if plat in cloud.FRENCH_CLOUDS else CONTEXT_DARK
-        col_want = "#F59F00" if plat in cloud.FRENCH_CLOUDS else CONTEXT
-
-        ax.barh(i + height / 2, v_have, height=height, color=col_have, hatch=None if rel_have else "///", edgecolor="white")
-        ax.text(v_have + 0.006, i + height / 2, pct(row["share_have"]), va="center", fontsize=8.5, color=TEXT)
-
-        ax.barh(i - height / 2, v_want, height=height, color=col_want, hatch=None if rel_want else "///", edgecolor="white")
-        ax.text(v_want + 0.006, i - height / 2, pct(row["share_want"]), va="center", fontsize=8.5, color=TEXT)
-
-    labels_y = [cloud.SHORT_LABELS.get(p, p) for p in ordered]
-    ax.set_yticks(range(len(ordered)), [_wrap(lbl) for lbl in labels_y])
-    ax.set_xticks([])
-    ax.set_xlim(0, max(0.25, max_val * 1.18))
-
-    ovh_row = sub.loc["OVHcloud"] if "OVHcloud" in sub.index else None
-    if ovh_row is not None and pd.notna(ovh_row["share_have"]) and pd.notna(ovh_row["share_want"]):
-        title = (
-            f"OVHcloud ({zone_en}): {pct(ovh_row['share_have'])} currently use it, "
-            f"{pct(ovh_row['share_want'])} want to work with it next year"
-        )
-    else:
-        title = f"Current usage vs next-year intention ({zone_en})"
-    _title(ax, title)
-
-    n_have = int(sub["n_answered_have"].dropna().iloc[0]) if not sub["n_answered_have"].dropna().empty else 0
-    n_want = int(sub["n_answered_want"].dropna().iloc[0]) if not sub["n_answered_want"].dropna().empty else 0
-    ax.legend(
-        handles=[Patch(color=HIGHLIGHT), Patch(color="#F59F00"), Patch(color=CONTEXT_DARK), Patch(color=CONTEXT)],
-        labels=[
-            f"Current · French cloud (n = {n_have})",
-            f"Desired · French cloud (n = {n_want})",
-            f"Current · Other (n = {n_have})",
-            f"Desired · Other (n = {n_want})",
-        ],
-        frameon=False,
-        loc="lower right",
-        fontsize=8.5,
-    )
-    return _finish(
-        fig,
-        ax,
-        f"Respondents ({zone_en}) who answered CloudPlatHaveWorkedWith (n = {n_have}) and CloudPlatWantToWorkWith (n = {n_want}).",
-        fragile,
-    )
+def fig_have_vs_want(merged,zone):
+    sub=merged[merged.Zone.eq(zone)].set_index('platform')
+    fig,ax=_figure((9.4,5.1)); maxval=0; fragile=False
+    for i,p in enumerate(cloud.DEFAULT_PLATFORMS):
+        if p not in sub.index: continue
+        r=sub.loc[p]
+        for suffix,offset,color in [('have',-.18,CONTEXT_DARK),('want',.18,HIGHLIGHT)]:
+            v=r[f'share_{suffix}']; rel=r[f'reliable_{suffix}']; rel=bool(rel) if pd.notna(rel) else False
+            if pd.notna(v): maxval=max(maxval,v); fragile |= not rel
+            _bar(ax,i+offset,v,color,rel)
+    ax.set_yticks(range(len(cloud.DEFAULT_PLATFORMS)),[cloud.SHORT_LABELS[p] for p in cloud.DEFAULT_PLATFORMS]); ax.invert_yaxis(); ax.set_xlim(0,max(.25,maxval+.12))
+    def n(suffix):
+        vals=sub[f'n_answered_{suffix}'].dropna(); return int(vals.iloc[0]) if len(vals) else 0
+    ax.legend(handles=[Patch(color=CONTEXT_DARK,label=f'Past year · n = {n("have"):,}'),Patch(color=HIGHLIGHT,label=f'Next-year interest · n = {n("want"):,}')],loc='upper center',bbox_to_anchor=(.5,-.025),ncol=2,frameon=False,fontsize=9)
+    return _finish(fig,ax,f'Past use vs stated next-year interest · {cloud.ZONE_LABELS_EN[zone]}','Separate question denominators; interest is not a forecast. N/A means no answers.',fragile)
 
 
-def fig_french_cloud_by_profile(table: pd.DataFrame, dimension: str, zone: str) -> plt.Figure:
-    """Figure 4: Share using OVHcloud or Scaleway across groups of a profile dimension."""
-    zone_en = cloud.ZONE_LABELS_EN.get(zone, zone)
-    fig, ax = plt.subplots(figsize=(8.8, 4.4))
-    fragile = False
-    reliable = table[table["reliable"]]
-    top = reliable.loc[reliable["share"].idxmax(), "group"] if not reliable.empty else None
+def fig_french_cloud_by_profile(table,dimension,zone):
+    fig,ax=_figure((9.4,max(3.2,1.5+len(table)*.48)))
+    good=table[table.reliable]; top=good.loc[good.share.idxmax(),'group'] if not good.empty else None
+    for i,r in enumerate(table.itertuples()):
+        _bar(ax,i,r.share,HIGHLIGHT if r.group==top else CONTEXT,r.reliable,height=.58,label=f'{pct(r.share)} · n = {r.n_answered}')
+    ax.set_yticks(range(len(table)),[textwrap.fill(str(g),28) for g in table.group]); ax.invert_yaxis(); ax.set_xlim(0,max(.32,float(table.share.max())+.26))
+    title=f'French-provider use by {dimension.lower()} · {cloud.ZONE_LABELS_EN[zone]}'
+    return _finish(fig,ax,title,'Past-year question respondents with known profile. Highest observed share highlighted; not a significance claim.',bool((~table.reliable).any()))
 
-    for i, row in enumerate(table.itertuples()):
-        colour = HIGHLIGHT if row.group == top else CONTEXT
-        hatch = None if row.reliable else "///"
-        fragile |= not row.reliable
-        ax.bar(i, row.share, color=colour, hatch=hatch, edgecolor="white", width=0.6)
-        ax.text(
-            i,
-            row.share + 0.008,
-            f"{pct(row.share)}\nn = {row.n_answered}",
-            ha="center",
-            va="bottom",
-            fontsize=8.5,
-            color=TEXT,
-        )
+# Compact V3 figures. Streamlit supplies the section heading and scope caption.
+from matplotlib.colors import LinearSegmentedColormap, PowerNorm
+from matplotlib.lines import Line2D
+from matplotlib.ticker import PercentFormatter
+from matplotlib.patches import Rectangle
 
-    ax.set_xticks(range(len(table)), [_wrap(g, 16) for g in table["group"]])
-    ax.set_yticks([])
-    ax.set_ylim(0, max(0.15, table["share"].max() * 1.32) if len(table) else 1)
 
-    if len(reliable) >= 2:
-        low, high = reliable.loc[reliable["share"].idxmin()], reliable.loc[reliable["share"].idxmax()]
-        title = (
-            f"OVHcloud or Scaleway adoption ({zone_en}) by {dimension.lower()}: "
-            f"from {pct(low['share'])} ({low['group']}) to {pct(high['share'])} ({high['group']})"
-        )
-    else:
-        title = f"OVHcloud or Scaleway adoption ({zone_en}) by {dimension.lower()}"
-    _title(ax, title)
+def _compact(size):
+    fig, ax = _figure(size)
+    fig.set_dpi(220)
+    ax.tick_params(labelsize=9)
+    return fig, ax
 
-    return _finish(
-        fig,
-        ax,
-        f"Share of respondents ({zone_en}) using OVHcloud or Scaleway. Denominator: group respondents who answered CloudPlatHaveWorkedWith.",
-        fragile,
-    )
+
+def _footer(fig, text, bottom=.13):
+    fig.text(.015,.018, textwrap.fill(SOURCE+' '+text, 112), fontsize=7,
+             color=CONTEXT_DARK, va='bottom')
+    fig.tight_layout(rect=(0,min(bottom,.13),1,1))
+    return fig
+
+
+def fig_adoption_compact(shares, show_ci=False):
+    ordered = [p for p in cloud.DEFAULT_PLATFORMS if p in set(shares.platform)]
+    fig,ax=_compact((8.5,max(2.2,1.20+.36*len(ordered))))
+    n=shares.groupby('Zone').n_answered.first()
+    maxval=0
+    for i,p in enumerate(ordered):
+        sub=shares[shares.platform.eq(p)].set_index('Zone')
+        for z,off,c in [(population.FRANCE,-.18,HIGHLIGHT),(population.WESTERN_EUROPE,.18,CONTEXT)]:
+            if z not in sub.index:
+                ax.text(.005,i+off,'N/A',fontsize=8,va='center',color=CONTEXT_DARK); continue
+            r=sub.loc[z]; ci=(r.ci_low,r.ci_high) if show_ci else None
+            _bar(ax,i+off,r.share,c,r.reliable,height=.30,ci=ci)
+            maxval=max(maxval,r.ci_high if show_ci else r.share)
+        if set(population.ZONES).issubset(sub.index):
+            gap=(sub.loc[population.FRANCE,'share']-sub.loc[population.WESTERN_EUROPE,'share'])*100
+            ax.text(1.015,i,f'{gap:+.1f} pp',transform=ax.get_yaxis_transform(),ha='left',va='center',fontsize=9,color=TEXT)
+    ax.set_yticks(range(len(ordered)),[cloud.SHORT_LABELS[p] for p in ordered]); ax.invert_yaxis()
+    ax.set_xlim(0,max(.16,maxval+.09))
+    ax.text(1.015,1.02,'FR − WE',transform=ax.transAxes,fontsize=8,color=CONTEXT_DARK)
+    ax.legend(handles=[Patch(color=c,label=f'{cloud.ZONE_LABELS_EN[z]} · n = {int(n.get(z,0)):,}') for z,c in zip(population.ZONES,[HIGHLIGHT,CONTEXT])],loc='upper center',bbox_to_anchor=(.5,-.025),ncol=2,frameon=False,fontsize=8)
+    return _footer(fig,'Past-year question respondents; multiple choices. Hatched / N/A: small sample / no answers.' + (' Whiskers: Wilson 95% intervals.' if show_ci else ''),.23)
+
+
+def fig_ecosystem(table):
+    fig,ax=_compact((8.5,2.7))
+    colors=[HIGHLIGHT,'#E7A47A','#717780','#DADDE0']
+    labels=[]
+    for i,z in enumerate(population.ZONES):
+        rows=table[table.Zone.eq(z)].set_index('group')
+        n=int(rows.n_answered.iloc[0]) if not rows.empty else 0
+        labels.append(f'{cloud.ZONE_LABELS_EN[z]}\nn = {n:,}')
+        if not n:
+            ax.text(.01,i,'No answers',va='center'); continue
+        start=0
+        for g,c in zip(cloud.ECOSYSTEM_GROUPS,colors):
+            r=rows.loc[g]; w=float(r.share)
+            ax.barh(i,w,left=start,height=.48,color=c,edgecolor='white',hatch=None if r.reliable else '///')
+            if w>=.09:
+                ax.text(start+w/2,i,pct(w,1),ha='center',va='center',fontsize=9,fontweight='bold',color='white' if c in [HIGHLIGHT,'#717780'] else TEXT)
+            start+=w
+    ax.set_yticks(range(2),labels); ax.invert_yaxis(); ax.set_xlim(0,1)
+    ax.legend(handles=[Patch(color=c,label=g) for g,c in zip(cloud.ECOSYSTEM_GROUPS,colors)],loc='upper center',bbox_to_anchor=(.5,-.10),ncol=2,frameon=False,fontsize=8)
+    return _footer(fig,'All past-year question respondents by region. Five tracked providers only; other technologies may be reported. Hatched: small sample.',.25)
+
+
+def fig_interest_dumbbell(merged,zone):
+    fig,ax=_compact((8.5,3.9)); sub=merged[merged.Zone.eq(zone)].set_index('platform'); maxv=0
+    for i,p in enumerate(cloud.DEFAULT_PLATFORMS):
+        if p not in sub.index: continue
+        r=sub.loc[p]; a,b=r.share_have,r.share_want
+        if pd.notna(a) and pd.notna(b): ax.plot([a,b],[i,i],color='#C3C7CC',lw=2,zorder=1)
+        for v,c,dy,rel in [(a,CONTEXT_DARK,-.15,r.reliable_have),(b,HIGHLIGHT,.19,r.reliable_want)]:
+            if pd.isna(v):
+                ax.text(.002,i+dy,'N/A',fontsize=8,color=CONTEXT_DARK,va='center'); continue
+            maxv=max(maxv,v)
+            good=pd.notna(rel) and bool(rel)
+            ax.scatter(v,i,s=48 if dy<0 else 22,marker='o' if dy<0 else 'D',facecolor=c if good else 'white',edgecolor=c,zorder=3)
+            ax.annotate(pct(v), (v,i), xytext=(0,5 if dy<0 else -5), textcoords='offset points', ha='center', va='bottom' if dy<0 else 'top', fontsize=8, color=c)
+    ax.set_yticks(range(len(cloud.DEFAULT_PLATFORMS)),[cloud.SHORT_LABELS[p] for p in cloud.DEFAULT_PLATFORMS]); ax.set_ylim(len(cloud.DEFAULT_PLATFORMS)-.45,-.5)
+    ax.set_xlim(-.025,max(.15,maxv+.06)); ax.xaxis.set_major_formatter(PercentFormatter(1)); ax.xaxis.set_major_locator(plt.MaxNLocator(5)); ax.grid(axis='x',alpha=.15)
+    def n(s):
+        x=sub[f'n_answered_{s}'].dropna(); return int(x.iloc[0]) if len(x) else 0
+    ax.legend(handles=[Line2D([0],[0],marker='o' if s=='have' else 'D',color='none',markerfacecolor=c,markeredgecolor=c,label=f'{l} · n = {n(s):,}') for c,l,s in [(CONTEXT_DARK,'Past year','have'),(HIGHLIGHT,'Next-year interest','want')]],loc='upper center',bbox_to_anchor=(.5,-.14),ncol=2,frameon=False,fontsize=8)
+    return _footer(fig,f'{cloud.ZONE_LABELS_EN[zone]} · Separate question bases, not a forecast. Hollow markers: small sample; N/A: no answers.',.23)
+
+
+def fig_profiles_heatmap(table,dimension):
+    groups=[g for g in cloud.PROFILE_DIMENSIONS[dimension][1] if g in set(table.group)]
+    fig,ax=_compact((7.2,max(2.5,1.4+len(groups)*.43)))
+    cmap=LinearSegmentedColormap.from_list('cloud_orange',['#FFF5EB','#D9480F'])
+    norm=PowerNorm(gamma=.65, vmin=0, vmax=1)
+    for i,g in enumerate(groups):
+        for j,z in enumerate(population.ZONES):
+            rows=table[table.group.eq(g)&table.Zone.eq(z)]
+            if rows.empty:
+                color='#F1F2F4'; label='N/A'; hatch=None; txt=TEXT
+            else:
+                r=rows.iloc[0]; color=cmap(norm(r.share)) if r.reliable else '#F1F2F4'
+                label=f'{pct(r.share)}  ·  n = {int(r.n_answered):,}'; hatch=None if r.reliable else '///'
+                txt='white' if r.reliable and norm(r.share)>.65 else TEXT
+            ax.add_patch(Rectangle((j-.48,i-.44),.96,.88,facecolor=color,edgecolor='#D4D4D4' if hatch else 'white',hatch=hatch))
+            ax.text(j,i,label,ha='center',va='center',fontsize=9,color=txt)
+    ax.set_xlim(-.5,1.5); ax.set_ylim(len(groups)-.5,-.5); ax.set_yticks(range(len(groups)),groups)
+    ax.set_xticks([0,1],[cloud.ZONE_LABELS_EN[z] for z in population.ZONES]); ax.xaxis.tick_top()
+    from matplotlib.cm import ScalarMappable
+    scale = fig.colorbar(ScalarMappable(norm=norm,cmap=cmap),ax=ax,orientation='vertical',fraction=.035,pad=.035,ticks=[0,.25,.5,.75,1])
+    scale.ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    scale.ax.tick_params(labelsize=7,length=0); scale.outline.set_visible(False)
+    return _footer(fig,'Past-year question respondents with known profile. Fixed 0–100% colour scale; grey hatching = small sample; N/A = no answers.',.17)
+
+
+def adoption_hover_chart(shares):
+    """Return data and Vega-Lite spec for Streamlit's native renderer; no UI imports."""
+    data = shares.merge(cloud.regional_gaps(shares)[['platform','gap_pp']], on='platform', how='left')
+    data['provider'] = [f'{r.label}  ({r.gap_pp:+.1f} pp)' if pd.notna(r.gap_pp) else r.label for r in data.itertuples()]
+    data['sample'] = data.reliable.map({True:'At least threshold',False:'Small sample'})
+    data['value_label'] = [pct(r.share)+(' †' if not r.reliable else '') for r in data.itertuples()]
+    ordered = [data.loc[data.platform.eq(p),'provider'].iloc[0] for p in cloud.DEFAULT_PLATFORMS if p in set(data.platform)]
+    regions = [cloud.ZONE_LABELS_EN[z] for z in population.ZONES]
+    enc = {'y':{'field':'provider','type':'nominal','sort':ordered,'axis':{'title':None,'labelLimit':240,'labelFontSize':12,'ticks':False,'domain':False}},
+           'yOffset':{'field':'zone_en','type':'nominal','sort':regions},
+           'x':{'field':'share','type':'quantitative','scale':{'domain':[0,max(.12,float(data.share.max())+.13)],'nice':False},'axis':None},
+           'tooltip':[{'field':'label','title':'Provider','type':'nominal'}, {'field':'zone_en','title':'Region','type':'nominal'},
+                      {'field':'share','title':'Share','type':'quantitative','format':'.1%'},{'field':'n_selecting','title':'Selected (k)','type':'quantitative','format':',d'},
+                      {'field':'n_answered','title':'Question respondents (n)','type':'quantitative','format':',d'}, {'field':'gap_pp','title':'FR − WE (pp)','type':'quantitative','format':'+.1f'},
+                      {'field':'ci_low','title':'Wilson lower','type':'quantitative','format':'.1%'},{'field':'ci_high','title':'Wilson upper','type':'quantitative','format':'.1%'},
+                      {'field':'sample','title':'Sample','type':'nominal'}]}
+    spec={'height':{'step':44},'padding':{'top':8,'right':8,'bottom':8,'left':8},'encoding':enc,
+          'layer':[{'mark':{'type':'bar','cornerRadiusEnd':2},'encoding':{'color':{'field':'zone_en','type':'nominal','scale':{'domain':regions,'range':[HIGHLIGHT,CONTEXT]},'legend':{'title':None,'orient':'bottom'}},'opacity':{'condition':{'test':'datum.reliable','value':1},'value':.48}}},
+                   {'mark':{'type':'text','align':'left','dx':6,'fontSize':12,'color':TEXT},'encoding':{'text':{'field':'value_label','type':'nominal'}}}],
+          'config':{'view':{'stroke':None},'background':'white'}}
+    return data,spec
+
+
+def fig_paired_interest(paired, zone):
+    """Matched-response rates on one fixed 0–100% baseline; N/A is not zero."""
+    fig,ax=_compact((8.5,2.7))
+    for i,p in enumerate(cloud.FRENCH_CLOUDS):
+        sub=paired[paired.platform.eq(p)].set_index('group')
+        for group,offset,color in [('Past users',-.18,HIGHLIGHT),('No reported past use',.18,CONTEXT_DARK)]:
+            if group not in sub.index: continue
+            r=sub.loc[group]
+            label=f'{pct(r.share)} · {int(r.n_selecting)}/{int(r.n_answered)}'
+            _bar(ax,i+offset,r.share,color,r.reliable,height=.30,label=label)
+    ax.set_yticks(range(2),cloud.FRENCH_CLOUDS); ax.invert_yaxis(); ax.set_xlim(0,1.23)
+    ax.legend(handles=[Patch(color=HIGHLIGHT,label='Past users'),Patch(color=CONTEXT_DARK,label='No reported past use')],loc='upper center',bbox_to_anchor=(.5,-.05),ncol=2,frameon=False,fontsize=8)
+    return _footer(fig,f'{cloud.ZONE_LABELS_EN[zone]} · Matched answers to both questions. Hatched: small sample; N/A: no answers. Stated interest, not a forecast.',.23)
