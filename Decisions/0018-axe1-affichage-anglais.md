@@ -1,7 +1,7 @@
 # 0018. Axe 1 : la page s'affiche en anglais
 
 - **Date** : 2026-12-01
-- **Statut** : Proposée
+- **Statut** : Remplacée par [0019](0019-app-entierement-en-anglais.md)
 - **Auteur** : LuanaDeduit
 
 ## Contexte
