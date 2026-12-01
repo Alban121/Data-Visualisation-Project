@@ -93,3 +93,20 @@ plus favorable aux solutions françaises ? »), dans la décision 0005 ou une d�
 La branche du sujet ESN contient elle aussi une décision `0003` au statut « Acceptée ». Si elle était fusionnée telle
 quelle, elle entrerait en conflit avec la 0003 de `main` (sujet DINUM). Proposition : ne pas fusionner cette branche,
 la garder comme archive, comme `cadrage/sujet-delegation-ia-paulfvt`, puisque la 0003 de `main` cite les deux.
+
+### R6. La décision 0010 dit que la répartition par expérience est « proche » entre la France et l'Europe de l'Ouest
+
+- **Date** : 2026-12-01
+- **Auteur** : paulfvt
+- **Concerne** : [0010](Decisions/0010-axe5-definitions.md), axe 5
+- **Statut** : Ouverte
+
+Dans ses raisons, la décision 0010 écrit que la répartition par expérience est proche entre les deux zones. Les
+répondants français à `AIAvoid` sont en fait un peu plus juniors : 13,3 % ont 0 à 2 ans d'expérience contre 8,8 %
+en Europe de l'Ouest, et 19,8 % ont 21 ans et plus contre 27,3 % (2026, répondants dont l'expérience est connue).
+La conclusion ne change pas : à expérience égale, la France reste en dessous dans chaque tranche, et la
+repondération ne fait passer la part française qui n'évite pas l'IA que de 25 % à 27 %, contre 39 %. Le calcul est
+dans la section 3 de `notebooks/axe5_reticences_ia.ipynb`, et le brief de l'axe est déjà corrigé.
+
+Proposition : à la prochaine décision qui touche l'axe 5, remplacer « proche » par ces chiffres ; d'ici là, le
+brief et le notebook font foi.
