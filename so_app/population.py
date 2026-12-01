@@ -31,7 +31,6 @@ WESTERN_EUROPE_COUNTRIES = (
 ZONES = (FRANCE, WESTERN_EUROPE)
 
 # Minimum number of respondents behind a share before the app shows it as reliable.
-# Proposed in decision 0008 (remark R3); not yet accepted by the group.
 MIN_N = 30
 
 VOLUNTEER_NOTE = (
