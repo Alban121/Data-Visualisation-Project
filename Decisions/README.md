@@ -56,3 +56,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0008](0008-seuil-effectif-minimal.md) | Seuil d'effectif minimal : 30 répondants | Proposée |
 | [0009](0009-axe2-definitions.md) | Axe 2 (agents de code) : indicateurs, filtres et absence de comparaison 2025 | Acceptée |
 | [0010](0010-axe5-definitions.md) | Axe 5 (réticences envers l'IA) : indicateurs, groupes de profils, pas de 2025 | Acceptée |
+| [0011](0011-axe1-definitions.md) | Axe 1 (IA générative) : indicateurs, filtres et comparaison 2025 reportée | Proposée |
