@@ -55,4 +55,5 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0007](0007-socle-technique.md) | Socle technique : outils, structure des fichiers et cache | Proposée |
 | [0008](0008-seuil-effectif-minimal.md) | Seuil d'effectif minimal : 30 répondants | Proposée |
 | [0010](0010-axe5-definitions.md) | Axe 5 (réticences envers l'IA) : indicateurs, groupes de profils, pas de 2025 | Acceptée |
+| [0011](0011-axe1-definitions.md) | Axe 1 (IA générative) : indicateurs, filtres et comparaison 2025 reportée | Proposée |
 | [0012](0012-axe6-definitions.md) | Axe 6 (qui choisit les solutions françaises ?) : indicateur, rôles d'achat, groupes, pas de 2025 | Acceptée |
