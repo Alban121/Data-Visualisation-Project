@@ -78,8 +78,9 @@ Recalculés avec les fonctions de `so_app/cloud.py` le 2026-12-01.
 - Usage déclaré, pas part de marché ni conformité souveraine. Le co-usage ne dit pas si un fournisseur en a remplacé
   un autre.
 - La page est en anglais, alors que les autres pages sont encore en français (passage de l'app en anglais prévu).
-- `wilson_interval` et `filter_respondents` étaient redéfinis dans `so_app/cloud.py`. La PR #15 (logique partagée,
-  décision 0014) les remplace par les fonctions du socle, sans changer les chiffres.
+- `wilson_interval` et `filter_respondents` étaient redéfinis dans `so_app/cloud.py`. Depuis la PR #15 (décision
+  0014), ils viennent du socle (`so_app/stats.py`, `population.filter_by_selections`), sans changement de chiffre.
+  Les groupes de taille d'organisation et les tranches d'expérience restent traduits en anglais dans le module.
 - La page utilise `use_container_width`, que Streamlit annonce comme déprécié : avertissements dans le terminal,
   sans effet sur l'affichage avec la version figée dans `uv.lock`.
 
