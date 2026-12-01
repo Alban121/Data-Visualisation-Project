@@ -39,6 +39,19 @@ VOLUNTEER_NOTE = (
     "Chaque part est une part des répondants, pas de l'ensemble des développeurs."
 )
 
+# Organisation size in four groups, the same for every axis (OrgSize has 8 published answers).
+ORG_SIZE_GROUPS = {
+    "Just me - I am a freelancer, sole proprietor, etc.": "Seul (indépendant)",
+    "Less than 20 employees": "Moins de 100 salariés",
+    "20 to 99 employees": "Moins de 100 salariés",
+    "100 to 499 employees": "100 à 999 salariés",
+    "500 to 999 employees": "100 à 999 salariés",
+    "1,000 to 4,999 employees": "1 000 salariés et plus",
+    "5,000 to 9,999 employees": "1 000 salariés et plus",
+    "10,000 or more employees": "1 000 salariés et plus",
+}
+ORG_SIZE_ORDER = ["Seul (indépendant)", "Moins de 100 salariés", "100 à 999 salariés", "1 000 salariés et plus"]
+
 EXPERIENCE_BINS = [-0.1, 2, 5, 10, 20, float("inf")]
 EXPERIENCE_LABELS = ["0-2 ans", "3-5 ans", "6-10 ans", "11-20 ans", "21 ans et plus"]
 
@@ -65,6 +78,19 @@ def add_experience_band(df: pd.DataFrame, column: str = "WorkExp") -> pd.DataFra
     years = pd.to_numeric(out[column], errors="coerce")
     out["ExperienceBand"] = pd.cut(years, EXPERIENCE_BINS, labels=EXPERIENCE_LABELS)
     return out
+
+
+def filter_by_selections(df: pd.DataFrame, selections: dict[str, list[str]]) -> pd.DataFrame:
+    """Keep respondents matching every non-empty selection.
+
+    `selections` maps a column to the accepted values. An empty list means "everyone": respondents
+    whose value is unknown are then kept too.
+    """
+    mask = pd.Series(True, index=df.index)
+    for column, values in selections.items():
+        if values:
+            mask &= df[column].isin(values)
+    return df[mask]
 
 
 def is_reliable(n: int, min_n: int = MIN_N) -> bool:

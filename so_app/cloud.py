@@ -5,6 +5,8 @@ import math
 import pandas as pd
 
 from so_app import population
+from so_app.population import filter_by_selections as filter_respondents  # noqa: F401  (shared)
+from so_app.stats import wilson_interval  # noqa: F401  (shared, re-exported)
 
 HAVE_COL = "CloudPlatHaveWorkedWith"
 WANT_COL = "CloudPlatWantToWorkWith"
@@ -124,25 +126,6 @@ def add_profile_columns(df: pd.DataFrame) -> pd.DataFrame:
     out["HasFrenchCloud"] = has_fr.where(answered, pd.NA)
     out["HasUSCloud"] = has_us.where(answered, pd.NA)
     return out
-
-
-def filter_respondents(df: pd.DataFrame, selections: dict[str, list[str]]) -> pd.DataFrame:
-    """Keep respondents matching every non-empty filter selection."""
-    mask = pd.Series(True, index=df.index)
-    for column, values in selections.items():
-        if values:
-            mask &= df[column].isin(values)
-    return df[mask]
-
-
-def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95 % Wilson confidence interval of a share k / n."""
-    if n == 0:
-        return (math.nan, math.nan)
-    p = k / n
-    centre = (p + z**2 / (2 * n)) / (1 + z**2 / n)
-    half = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
-    return (max(0.0, centre - half), min(1.0, centre + half))
 
 
 def platform_shares(

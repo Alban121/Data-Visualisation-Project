@@ -16,7 +16,8 @@ from __future__ import annotations
 import pandas as pd
 
 from so_app import multiselect, population
-from so_app.reticences import filter_respondents, wilson_interval
+from so_app.population import filter_by_selections as filter_respondents  # noqa: F401  (shared)
+from so_app.stats import wilson_interval  # noqa: F401  (shared)
 
 __all__ = ["filter_respondents", "wilson_interval"]  # re-exported for the page
 
@@ -48,17 +49,8 @@ ROLE_RULES = (
 )
 ROLE_ORDER = [DECIDES, EVALUATES, INFLUENCES, NO_ROLE]
 
-ORG_SIZE_GROUPS = {
-    "Just me - I am a freelancer, sole proprietor, etc.": "Seul (indépendant)",
-    "Less than 20 employees": "Moins de 100 salariés",
-    "20 to 99 employees": "Moins de 100 salariés",
-    "100 to 499 employees": "100 à 999 salariés",
-    "500 to 999 employees": "100 à 999 salariés",
-    "1,000 to 4,999 employees": "1 000 salariés et plus",
-    "5,000 to 9,999 employees": "1 000 salariés et plus",
-    "10,000 or more employees": "1 000 salariés et plus",
-}
-ORG_SIZE_ORDER = ["Seul (indépendant)", "Moins de 100 salariés", "100 à 999 salariés", "1 000 salariés et plus"]
+ORG_SIZE_GROUPS = population.ORG_SIZE_GROUPS
+ORG_SIZE_ORDER = population.ORG_SIZE_ORDER
 
 INDUSTRY_GROUPS = {
     "Software development": "Éditeur de logiciels",

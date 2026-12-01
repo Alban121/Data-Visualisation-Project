@@ -18,11 +18,8 @@ import pandas as pd
 from matplotlib.patches import Patch
 
 from so_app import population, reticences
+from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT, TEXT, pct  # noqa: F401  (shared look, re-exported)
 
-HIGHLIGHT = "#D9480F"  # France, or the reasons for avoiding AI
-CONTEXT = "#BDBDBD"  # everything else
-CONTEXT_DARK = "#6E6E6E"  # Western Europe when compared with France
-TEXT = "#333333"
 SOURCE = "Source : Stack Overflow Developer Survey 2026, question AIAvoid."
 
 plt.rcParams.update(
@@ -39,12 +36,6 @@ plt.rcParams.update(
     }
 )
 
-
-def pct(x: float, digits: int = 0) -> str:
-    """French percentage: 24 %, 24,0 %."""
-    if pd.isna(x):
-        return "–"
-    return f"{x * 100:.{digits}f}".replace(".", ",") + " %"
 
 
 def _wrap(label: str, width: int = 28) -> str:
