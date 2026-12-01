@@ -89,7 +89,7 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 | 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains (jerrywng) | `pages/3_Cloud_FR_vs_US.py` | `so_app/cloud.py` : `add_profile_columns`, `filter_respondents`, `platform_shares`, `french_adoption`, `french_cloud_cooccurrence`, `ecosystem_distribution`, `have_vs_want`, `paired_intentions`, `profiles_by_zone`, `question_populations` | `so_app/cloud_charts.py` : `adoption_hover_chart`, `fig_adoption_compact`, `fig_ecosystem`, `fig_cooccurrence`, `fig_interest_dumbbell`, `fig_paired_interest`, `fig_profiles_heatmap` | `tests/test_cloud.py` |
 | 4. Écosystème Microsoft et logiciels libres | `pages/4_Microsoft_et_logiciels_libres.py` | `so_app/microsoft.py` | `so_app/microsoft_charts.py` | `tests/test_microsoft.py` |
 | 5. Réticences envers l'IA (paulfvt) | `pages/5_Reticences_IA.py` | `so_app/reticences.py` | `so_app/reticences_charts.py` | `tests/test_reticences.py` |
-| 6. Qui choisit les solutions françaises ? (Alban121) | `pages/6_Qui_choisit_les_solutions_francaises.py` | `so_app/choix.py` (reprend `filter_respondents` et `wilson_interval` de `so_app/reticences.py`) | `so_app/choix_charts.py` | `tests/test_choix.py` |
+| 6. Qui choisit les solutions françaises ? (Alban121) | `pages/6_Qui_choisit_les_solutions_francaises.py` | `so_app/choix.py` (`filter_respondents` et `wilson_interval` viennent du socle, décision 0014) | `so_app/choix_charts.py` | `tests/test_choix.py` |
 
 Détail de l'axe 2 : décision [0009](../Decisions/0009-axe2-definitions.md), brief
 [`docs/axes/axe2-agents-de-code.md`](axes/axe2-agents-de-code.md), exploration `notebooks/axe2_agents_de_code.ipynb`.
