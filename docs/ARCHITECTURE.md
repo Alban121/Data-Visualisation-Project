@@ -79,6 +79,7 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 |---|---|---|---|---|
 | 1. IA générative : Mistral face aux modèles américains | `pages/1_IA_generative.py` | `so_app/llm.py` : `filter_respondents`, `usage_and_intent`, `loyalty`, `alongside_us_vendors`, `wilson_interval`, `key_figures` | `so_app/llm_charts.py` : `fig_france_vs_europe`, `fig_used_vs_wanted`, `fig_loyalty`, `fig_alongside_us` | `tests/test_llm.py` |
 | *(à compléter par chaque membre)* | | | | |
+| 5. Réticences envers l'IA (paulfvt) | `pages/5_Reticences_IA.py` | `so_app/reticences.py` | `so_app/reticences_charts.py` | `tests/test_reticences.py` |
 
 ## Reproductibilité
 
