@@ -110,7 +110,7 @@ def test_wilson_interval():
 
 def test_gap_title_does_not_claim_a_ratio_on_tiny_samples(survey):
     usage = llm.usage_and_intent(survey, vendors=[llm.FRENCH_VENDOR]).set_index("Zone")
-    assert "pas d'écart net" in llm_charts.gap_title(usage, llm.FRENCH_VENDOR)
+    assert "no clear gap" in llm_charts.gap_title(usage, llm.FRENCH_VENDOR)
 
 
 def test_figures_build_without_error(survey):
