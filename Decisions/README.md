@@ -52,3 +52,6 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0004](0004-populations-comparees.md) | Populations comparées : France et Europe de l'Ouest | Acceptée |
 | [0005](0005-six-axes-analyse.md) | Les six axes d'analyse | Acceptée |
 | [0006](0006-fichier-remarques.md) | Les remarques du groupe sont centralisées dans `remarques.md` | Acceptée |
+| [0007](0007-socle-technique.md) | Socle technique : outils, structure des fichiers et cache | Proposée |
+| [0008](0008-seuil-effectif-minimal.md) | Seuil d'effectif minimal : 30 répondants | Proposée |
+| [0010](0010-axe5-definitions.md) | Axe 5 (réticences envers l'IA) : indicateurs, groupes de profils, pas de 2025 | Acceptée |

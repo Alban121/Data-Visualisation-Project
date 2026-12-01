@@ -1,0 +1,87 @@
+# Architecture technique
+
+> Premier document que lit le jury. Il dit où se trouve chaque fonctionnalité, comment les données vont du fichier
+> brut à chaque figure, et ce qui est gardé en cache ou en session. Tout changement d'architecture met ce document
+> à jour (règle de `AGENTS.md`).
+
+## Vue d'ensemble
+
+```text
+get_data.py ──► data/2026/*.csv, data/2025/*.csv        (téléchargés, jamais commités)
+                     │
+                     ▼
+so_app/data.py        load_survey(year)                  lecture brute, conversions numériques
+                     │
+                     ▼
+so_app/population.py  keep_zones, add_experience_band    France / Europe de l'Ouest (décision 0004), tranches
+                     │
+                     ▼
+ui/common.py          get_zoned_survey(year)             @st.cache_data : lu une fois par serveur
+                     │
+        ┌────────────┴─────────────┐
+        ▼                          ▼
+app.py (tableau de bord)     pages/N_Axe.py (un axe par page)
+        │                          │  filtres (widgets) ─► fonctions so_app/<axe>.py ─► tableaux pandas
+        │                          │                                                 └► figures so_app/<axe>_charts.py
+        └──────── so_app/multiselect.py : parts sur les questions à choix multiples (dénominateur explicite)
+```
+
+**Règle centrale : l'analyse est séparée de l'interface.**
+
+- `so_app/` ne contient **aucun import de Streamlit**. Chaque fonction prend un `DataFrame` et rend un `DataFrame`,
+  un nombre ou une figure matplotlib. Elle est utilisable telle quelle dans un notebook ou un test.
+- `ui/`, `app.py` et `pages/` sont les seuls fichiers qui importent Streamlit. Ils lisent les filtres, appellent
+  `so_app/` et affichent le résultat. Ils ne font pas de calcul.
+
+## Fonctionnalités et fichiers
+
+| Fonctionnalité | Fichiers | Fonctions principales |
+|---|---|---|
+| Téléchargement des données | `get_data.py` | `download`, `main` |
+| Chargement | `so_app/data.py` | `load_survey`, `load_schema` |
+| Populations (zones, tranches d'expérience, seuil) | `so_app/population.py` | `add_zone`, `keep_zones`, `add_experience_band`, `is_reliable`, `Population.caption` |
+| Questions à choix multiples | `so_app/multiselect.py` | `split_options`, `has_option`, `count_options`, `share_selecting` |
+| Cache et éléments communs des pages | `ui/common.py` | `get_survey`, `get_zoned_survey`, `volunteer_note`, `population_caption` |
+| Tableau de bord principal | `app.py` | (page) |
+| Tests du socle | `tests/test_socle.py` | |
+
+Chaque axe ajoute une ligne à ce tableau (voir « Axes » plus bas).
+
+## Flux des données
+
+1. **Téléchargement** (`get_data.py`) : les fichiers de l'archive officielle sont copiés dans `data/<année>/` depuis
+   `media.githubusercontent.com` (Git LFS). Un fichier déjà présent n'est pas retéléchargé ; un téléchargement
+   interrompu ne laisse pas de fichier partiel (fichier `.part` renommé à la fin).
+2. **Lecture** (`load_survey`) : une ligne par répondant, colonnes telles que publiées. `WorkExp` et `YearsCode`
+   sont convertis en nombres (une réponse non numérique devient manquante).
+3. **Population** (`keep_zones`) : seuls les répondants de France et d'Europe de l'Ouest sont gardés, avec une
+   colonne `Zone`. Tous les statuts d'emploi sont gardés (décision 0004).
+4. **Calcul** : chaque part d'une question à choix multiples est calculée par `share_selecting`. **Le dénominateur
+   est le nombre de répondants de la zone qui ont répondu à cette question** (`n_answered`), jamais tous les
+   répondants. Il change donc d'une question à l'autre et il est affiché.
+5. **Affichage** : chaque figure porte en dessous sa population (`Population.caption`) : qui, quelle année, combien
+   de répondants. Sous le seuil `MIN_N`, le chiffre est signalé comme fragile.
+
+## Cache et données de session
+
+| Quoi | Où | Pourquoi |
+|---|---|---|
+| Réponses brutes d'une année | `ui.common.get_survey` (`@st.cache_data`) | Le CSV (~120 Mo) n'est lu qu'une fois par serveur, partagé par toutes les pages et tous les utilisateurs. |
+| Réponses France + Europe de l'Ouest avec zone et tranche | `ui.common.get_zoned_survey` (`@st.cache_data`) | Évite de refaire le filtrage à chaque interaction. |
+| Valeurs des filtres de chaque page | `st.session_state`, dans un dictionnaire par axe (ex. `axe2_filters`) | Streamlit oublie l'état d'un widget quand sa page n'est plus affichée : chaque page recopie les valeurs choisies dans ce dictionnaire et s'en sert comme valeurs par défaut, pour les retrouver en revenant. Les clés sont préfixées par l'axe (`axe2_…`) pour ne pas se mélanger. |
+| Bouton « Réinitialiser les filtres » | `st.session_state`, un compteur par axe (ex. `axe2_filters_version`) | Technique de l'app Olist du cours : le compteur fait partie de la clé de chaque widget ; l'incrémenter fait redessiner les filtres avec leurs valeurs par défaut. |
+
+Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils prennent quelques millisecondes.
+
+## Axes
+
+| Axe | Page | Analyse | Figures | Tests |
+|---|---|---|---|---|
+| *(à compléter par chaque membre)* | | | | |
+| 5. Réticences envers l'IA (paulfvt) | `pages/5_Reticences_IA.py` | `so_app/reticences.py` | `so_app/reticences_charts.py` | `tests/test_reticences.py` |
+
+## Reproductibilité
+
+- Dépendances figées dans `uv.lock` (Python 3.13).
+- Depuis un clone neuf : `uv sync`, `uv run python get_data.py`, `uv run streamlit run app.py` (voir le README).
+- Tests : `uv run pytest`.
