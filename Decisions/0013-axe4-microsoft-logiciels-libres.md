@@ -1,7 +1,7 @@
 # 0013. Usages de l'écosystème Microsoft et des logiciels libres
 
 - **Date** : 2026-11-30
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Auteur** : SachaKefif
 
 ## Contexte

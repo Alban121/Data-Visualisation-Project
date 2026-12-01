@@ -1,7 +1,7 @@
 # 0008. Seuil d'effectif minimal : 30 répondants
 
 - **Date** : 2026-11-27
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Auteur** : LindaMinet
 
 ## Contexte
@@ -27,4 +27,4 @@ Le seuil est la constante `MIN_N` de `so_app/population.py`. `is_reliable(n)` di
 
 ## Conséquences
 - À valider par le groupe : si le seuil change, seule la constante `MIN_N` est modifiée, par une nouvelle décision.
-- Une fois acceptée, la remarque R3 passe au statut « Traitée par 0008 ».
+- Acceptée par le groupe ; la remarque R3 est au statut « Traitée par 0008 ».

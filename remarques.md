@@ -58,7 +58,7 @@ européenne.
 - **Date** : 2026-11-27
 - **Auteur** : paulfvt
 - **Concerne** : [0005](Decisions/0005-six-axes-analyse.md), axes 2, 3 et 6
-- **Statut** : Ouverte
+- **Statut** : Traitée par [0008](Decisions/0008-seuil-effectif-minimal.md)
 
 Les effectifs par question sont corrects (363 à 670 en France), mais les utilisateurs des solutions françaises sont
 peu nombreux en France en 2026 : 137 pour Mistral, 72 pour OVHcloud, 50 pour Mistral Vibe. Dès qu'un filtre croise
