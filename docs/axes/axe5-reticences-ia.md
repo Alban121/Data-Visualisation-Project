@@ -16,12 +16,14 @@ réticence utilisent quand même l'IA.**
   contre 38,7 % en Europe de l'Ouest (n = 4 111). Les intervalles de confiance à 95 % ne se chevauchent pas
   (20,6–27,7 % contre 37,2–40,2 %).
 - **Les raisons.** En France : peur de perdre ses compétences ou d'être remplacé 22,1 % (17,7 % en Europe de
-  l'Ouest), raisons morales ou éthiques 19,6 % (15,0 %), raisons environnementales 18,7 % (10,2 %). À l'inverse, la
-  confidentialité et la sécurité pèsent moins en France : 10,2 % contre 13,5 %.
-- **Ce n'est pas un effet de profils.** Les répondants français ne sont pas plus jeunes que les autres : leur
-  répartition par expérience est proche de celle de l'Europe de l'Ouest. À expérience égale, la France reste en
-  dessous dans chaque tranche (par exemple 28 % contre 44 % entre 11 et 20 ans d'expérience). Repondérée avec la
-  répartition d'expérience de l'Europe de l'Ouest, la part française passe de 24 % à 27 %, toujours loin des 39 %.
+  l'Ouest), raisons morales ou éthiques 19,6 % (15,0 %), raisons environnementales 18,7 % (10,2 %). Seuls l'éthique
+  et l'environnement donnent un écart net (intervalles à 95 % disjoints) ; pour les compétences, les intervalles se
+  chevauchent. La confidentialité et la sécurité ne pèsent pas plus en France : 10,2 % contre 13,5 %, sans écart net.
+- **Ce n'est pas un effet de profils.** Les répondants français sont un peu plus juniors (13 % ont 0 à 2 ans
+  d'expérience contre 9 % en Europe de l'Ouest ; 20 % ont 21 ans et plus contre 27 %). Mais à expérience égale, la
+  France reste en dessous dans chaque tranche (par exemple 28 % contre 44 % entre 11 et 20 ans d'expérience).
+  Repondérée avec la répartition d'expérience de l'Europe de l'Ouest, la part française passe de 25 % à 27 %
+  (répondants dont l'expérience est connue), toujours loin des 39 %.
 - **Réticence ne veut pas dire refus.** En France, 68 % des répondants qui citent une raison d'éviter l'IA déclarent
   quand même utiliser au moins un outil d'IA (283 sur 416). L'exception : les raisons morales ou éthiques, où une
   majorité n'utilise pas l'IA (46 % l'utilisent, 50 sur 108).
@@ -40,8 +42,10 @@ réticence utilisent quand même l'IA.**
 
 ## Ce que nous recommandons à la DINUM
 
-Ne pas présenter l'IA comme un simple outil de productivité : en France, les freins déclarés sont surtout les
-compétences, l'éthique et l'environnement, plus que la sécurité. Un discours sur la montée en compétences (l'IA ne
+Ne pas présenter l'IA comme un simple outil de productivité. Pour une IA française (Mistral), ne pas miser
+d'abord sur la souveraineté et la protection des données : la confidentialité ne pèse pas plus en France
+qu'ailleurs, alors que l'éthique et l'environnement pèsent nettement plus (décision 0017). La peur pour ses
+compétences reste la raison la plus citée. Un discours sur la montée en compétences (l'IA ne
 remplace pas le développeur) et sur la sobriété des modèles répond mieux à ces freins. Cibler en priorité les
 profils juniors, les plus réticents. **Pour vérifier :** dans l'enquête 2027, la part française qui n'évite pas l'IA
 se rapproche-t-elle de l'Europe de l'Ouest ?
