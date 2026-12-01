@@ -91,7 +91,7 @@ Filtres de l'axe 2 dans `st.session_state` : `axe2_filters` (valeurs choisies, r
 `axe2_filters_version` (compteur du bouton de remise à zéro), les widgets `axe2_<filtre>_<version>`, et
 `axe2_segment` (groupe de comparaison de l'onglet « Les utilisateurs »).
 
-Détail de l'axe 3 : décision [0014](../Decisions/0014-axe3-cloud-definitions.md). La page met en cache, en plus du
+Détail de l'axe 3 : décision [0016](../Decisions/0016-axe3-cloud-definitions.md). La page met en cache, en plus du
 socle, la lecture de l'enquête avec ses colonnes de profil (`load_profiles`, `@st.cache_data`). Filtres de l'axe 3
 dans `st.session_state` : `axe3_filters` (expérience, taille d'organisation, rôle), `axe3_filters_version` (compteur
 du bouton de remise à zéro) et les widgets `axe3_v4_<filtre>_<version>`. Les contrôles propres à chaque onglet

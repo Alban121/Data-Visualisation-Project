@@ -1,4 +1,4 @@
-# 0014. Axe 3 (cloud : OVHcloud et Scaleway) : indicateurs, groupes de profils, filtres et absence de 2025
+# 0016. Axe 3 (cloud : OVHcloud et Scaleway) : indicateurs, groupes de profils, filtres et absence de 2025
 
 - **Date** : 2026-12-01
 - **Statut** : Proposée
@@ -78,8 +78,8 @@ Recalculés avec les fonctions de `so_app/cloud.py` le 2026-12-01.
 - Usage déclaré, pas part de marché ni conformité souveraine. Le co-usage ne dit pas si un fournisseur en a remplacé
   un autre.
 - La page est en anglais, alors que les autres pages sont encore en français (passage de l'app en anglais prévu).
-- `wilson_interval` et `filter_respondents` sont redéfinis dans `so_app/cloud.py` au lieu d'être repris du socle
-  ou de l'axe 5, et les tranches d'expérience sont traduites dans le module. À mettre en commun après le rendu.
+- `wilson_interval` et `filter_respondents` étaient redéfinis dans `so_app/cloud.py`. La PR #15 (logique partagée,
+  décision 0014) les remplace par les fonctions du socle, sans changer les chiffres.
 - La page utilise `use_container_width`, que Streamlit annonce comme déprécié : avertissements dans le terminal,
   sans effet sur l'affichage avec la version figée dans `uv.lock`.
 

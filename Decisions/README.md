@@ -59,4 +59,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0011](0011-axe1-definitions.md) | Axe 1 (IA générative) : indicateurs, filtres et comparaison 2025 reportée | Acceptée |
 | [0012](0012-axe6-definitions.md) | Axe 6 (qui choisit les solutions françaises ?) : indicateur, rôles d'achat, groupes, pas de 2025 | Acceptée |
 | [0013](0013-axe4-microsoft-logiciels-libres.md) | Usages de l'écosystème Microsoft et des logiciels libres | Acceptée |
-| [0014](0014-axe3-cloud-definitions.md) | Axe 3 (cloud : OVHcloud et Scaleway) : indicateurs, groupes de profils, filtres, pas de 2025 | Proposée |
+| [0016](0016-axe3-cloud-definitions.md) | Axe 3 (cloud : OVHcloud et Scaleway) : indicateurs, groupes de profils, filtres, pas de 2025 | Proposée |
