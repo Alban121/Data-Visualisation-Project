@@ -48,8 +48,8 @@ ses propres groupes de métiers, justifiés dans sa décision.
 | Apparence commune des figures | `so_app/style.py` | couleurs `HIGHLIGHT`, `CONTEXT`, `CONTEXT_DARK`, `TEXT` ; formats `pct`, `ratio` |
 | Questions à choix multiples | `so_app/multiselect.py` | `split_options`, `has_option`, `count_options`, `share_selecting` |
 | Cache et éléments communs des pages | `ui/common.py` | `get_survey`, `get_zoned_survey`, `volunteer_note`, `population_caption` |
-| Tableau de bord principal | `app.py` | (page) |
-| Tests du socle | `tests/test_socle.py` | |
+| Tableau de bord principal (message, 2 figures, liens vers les axes) | `app.py`, `so_app/dashboard.py`, `so_app/dashboard_charts.py` | `france_vs_europe`, `alongside_us`, `message`, `summary_lines`, `AXES` ; `fig_france_vs_europe`, `fig_alongside_us` |
+| Tests du socle et du tableau de bord | `tests/test_socle.py`, `tests/test_dashboard.py` | |
 | Axe 4 · Usages, co-usages et comparaison 2025 / 2026 | `so_app/microsoft.py`, `so_app/microsoft_charts.py` | `filter_experience`, `usage_shares`, `co_usage_shares`, `share_bars` |
 
 Chaque axe ajoute une ligne à ce tableau (voir « Axes » plus bas).

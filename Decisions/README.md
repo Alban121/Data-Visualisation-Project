@@ -60,3 +60,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0012](0012-axe6-definitions.md) | Axe 6 (qui choisit les solutions françaises ?) : indicateur, rôles d'achat, groupes, pas de 2025 | Acceptée |
 | [0013](0013-axe4-microsoft-logiciels-libres.md) | Usages de l'écosystème Microsoft et des logiciels libres | Acceptée |
 | [0014](0014-logique-partagee-socle.md) | La logique utilisée par plusieurs axes vit dans le socle | Proposée |
+| [0015](0015-tableau-de-bord-principal.md) | Tableau de bord principal : contenu, formulation du message et liste des agents américains | Proposée |
