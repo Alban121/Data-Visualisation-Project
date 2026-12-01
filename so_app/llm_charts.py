@@ -7,6 +7,9 @@ No Streamlit here. Every figure follows the five gestures of the course:
 4. no frame, no grid, no useless legend;
 5. a source line under the figure: source, population and denominator.
 Shares resting on fewer than population.MIN_N respondents are drawn hatched and flagged (decision 0008).
+
+All text shown by this axis is in English (decision 0018). The data keep the shared French zone labels
+(population.FRANCE, population.WESTERN_EUROPE); they are translated only for display, with zone_label().
 """
 
 from __future__ import annotations
@@ -18,10 +21,20 @@ import pandas as pd
 from matplotlib.patches import Patch
 
 from so_app import llm, population
-from so_app.style import CONTEXT, CONTEXT_DARK, TEXT, pct  # noqa: F401  (shared look, re-exported)
+from so_app.style import CONTEXT, CONTEXT_DARK, TEXT  # noqa: F401  (shared look, re-exported)
 
 HIGHLIGHT = "#1F4E9E"  # the message: the highlighted vendor, or France
-SOURCE = "Source : Stack Overflow Developer Survey 2026, question sur les fournisseurs de modèles d'IA."
+SOURCE = "Source: Stack Overflow Developer Survey 2026, question on LLM model vendors."
+
+# English display labels of the shared (French) zone and experience labels.
+ZONE_LABELS = {population.FRANCE: "France", population.WESTERN_EUROPE: "Western Europe"}
+EXPERIENCE_LABELS = {
+    "0-2 ans": "0-2 years",
+    "3-5 ans": "3-5 years",
+    "6-10 ans": "6-10 years",
+    "11-20 ans": "11-20 years",
+    "21 ans et plus": "21 years or more",
+}
 
 plt.rcParams.update(
     {
@@ -37,6 +50,37 @@ plt.rcParams.update(
     }
 )
 
+
+def pct(x: float, digits: int = 0) -> str:
+    """English percentage: 12%, 12.3%. Missing values give –."""
+    if pd.isna(x):
+        return "–"
+    return f"{x * 100:.{digits}f}%"
+
+
+def ratio(x: float, digits: int = 1) -> str:
+    """English ratio: 2.5. Missing values give –."""
+    if pd.isna(x):
+        return "–"
+    return f"{x:.{digits}f}"
+
+
+def zone_label(zone: str) -> str:
+    """English name of a zone of population.ZONES."""
+    return ZONE_LABELS.get(zone, zone)
+
+
+def experience_label(band: str) -> str:
+    """English name of an experience band of population.EXPERIENCE_LABELS."""
+    return EXPERIENCE_LABELS.get(band, band)
+
+
+def population_caption(who: str, n: int, year: int = 2026) -> str:
+    """English population line shown under every figure: who, which year, how many respondents."""
+    text = f"Population: {who}, {year} survey, n = {n:,} respondents"
+    if not population.is_reliable(n):
+        text += f" (fewer than {population.MIN_N} respondents: fragile figure)"
+    return text + "."
 
 
 def _title(ax: plt.Axes, text: str) -> None:
@@ -70,14 +114,12 @@ def gap_title(usage: pd.DataFrame, vendor: str) -> str:
     fr_low, fr_high = llm.wilson_interval(int(fr["n_used"]), int(fr["n_used_answered"]))
     eo_low, eo_high = llm.wilson_interval(int(eo["n_used"]), int(eo["n_used_answered"]))
     if fr_low > eo_high and eo["used_share"] > 0:
-        ratio = str(round(fr["used_share"] / eo["used_share"], 1)).replace(".", ",")
-        return f"{vendor} : {ratio} fois plus utilisé en France qu'en Europe de l'Ouest"
+        return f"{vendor}: used {ratio(fr['used_share'] / eo['used_share'])} times more in France than in Western Europe"
     if eo_low > fr_high and fr["used_share"] > 0:
-        ratio = str(round(eo["used_share"] / fr["used_share"], 1)).replace(".", ",")
-        return f"{vendor} : {ratio} fois moins utilisé en France qu'en Europe de l'Ouest"
+        return f"{vendor}: used {ratio(eo['used_share'] / fr['used_share'])} times less in France than in Western Europe"
     if eo_low > fr_high:
-        return f"{vendor} : plus utilisé en Europe de l'Ouest qu'en France"
-    return f"{vendor} : pas d'écart net entre la France et l'Europe de l'Ouest (intervalles qui se chevauchent)"
+        return f"{vendor}: used more in Western Europe than in France"
+    return f"{vendor}: no clear gap between France and Western Europe (the intervals overlap)"
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +132,7 @@ def fig_france_vs_europe(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> p
     usage = llm.usage_and_intent(df, vendors=[vendor]).set_index("Zone").reindex(population.ZONES)
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     y, yticks, ylabels, highs = 0.0, [], [], [0.05]
-    for measure, label in (("used", "Utilisé l'an dernier"), ("wanted", "Voulu pour l'an prochain")):
+    for measure, label in (("used", "Used last year"), ("wanted", "Wanted next year")):
         for zone, colour in ((population.FRANCE, HIGHLIGHT), (population.WESTERN_EUROPE, CONTEXT_DARK)):
             row = usage.loc[zone]
             k, n = int(row[f"n_{measure}"]), int(row[f"n_{measure}_answered"])
@@ -104,7 +146,7 @@ def fig_france_vs_europe(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> p
                             ecolor=TEXT, capsize=3, lw=1)
                 ax.text(high + 0.005, y, f"{pct(share, 1)}  (n = {n})", va="center", color=TEXT, fontsize=9)
             yticks.append(y)
-            ylabels.append(f"{label}\n{zone}" if zone == population.FRANCE else zone)
+            ylabels.append(f"{label}\n{zone_label(zone)}" if zone == population.FRANCE else zone_label(zone))
             y += 1
         y += 0.6
     ax.set_yticks(yticks, ylabels)
@@ -112,8 +154,8 @@ def fig_france_vs_europe(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> p
     ax.set_xticks([])
     ax.set_xlim(0, max(highs) * 1.6)
     _title(ax, gap_title(usage, vendor))
-    return _finish(fig, "Population : répondants de chaque zone ayant répondu à la question (utilisés / voulus). "
-                        "Traits : intervalle de confiance à 95 %.")
+    return _finish(fig, "Population: respondents of each zone who answered the question (used / wanted). "
+                        "Lines: 95% confidence interval.")
 
 
 # ---------------------------------------------------------------------------
@@ -145,19 +187,21 @@ def fig_used_vs_wanted(df: pd.DataFrame, zone: str = population.FRANCE, top: int
     _highlight_label(ax, highlight)
     ax.set_xlim(0, min(1.15, chosen[["used_share", "wanted_share"]].max().max() + 0.25))
     ax.set_xticks([])
-    ax.set_xlabel("○ utilisé l'an dernier   →   ● voulu pour l'an prochain", fontsize=9, color="#555555")
+    ax.set_xlabel("○ used last year   →   ● wanted next year", fontsize=9, color="#555555")
 
     n_used = int(usage["n_used_answered"].max()) if len(usage) else 0
     n_wanted = int(usage["n_wanted_answered"].max()) if len(usage) else 0
     row = usage.set_index("vendor").reindex([highlight]).iloc[0]
     if pd.notna(row["used_share"]) and n_used and n_wanted:
-        verb = "plus" if row["wanted_share"] > row["used_share"] else "moins"
-        title = f"{zone} : {highlight} est {verb} voulu ({pct(row['wanted_share'])}) qu'utilisé ({pct(row['used_share'])})"
+        verb = "more" if row["wanted_share"] > row["used_share"] else "less"
+        title = (f"{zone_label(zone)}: {highlight} is {verb} wanted ({pct(row['wanted_share'])}) "
+                 f"than used ({pct(row['used_share'])})")
     else:
-        title = f"{zone} : fournisseurs de modèles utilisés et voulus"
+        title = f"{zone_label(zone)}: model vendors used and wanted"
     _title(ax, title)
-    return _finish(fig, f"Population : répondants ({zone}) ayant répondu à la question « utilisé » (n = {n_used}) "
-                        f"et « voulu » (n = {n_wanted}). Chaque part a son propre dénominateur.")
+    return _finish(fig, f"Population: respondents ({zone_label(zone)}) who answered the \"used\" question "
+                        f"(n = {n_used}) and the \"wanted\" question (n = {n_wanted}). "
+                        "Each share has its own denominator.")
 
 
 # ---------------------------------------------------------------------------
@@ -187,7 +231,7 @@ def fig_loyalty(df: pd.DataFrame, zone: str = population.FRANCE, highlight: str 
                  va="center", fontsize=8.5, color=TEXT)
     ax1.set_yticks(range(len(keep)), keep["vendor"])
     _highlight_label(ax1, highlight)
-    for ax, label in ((ax1, "Utilisateurs qui veulent le garder"), (ax2, "Non-utilisateurs qui veulent l'essayer")):
+    for ax, label in ((ax1, "Users who want to keep it"), (ax2, "Non-users who want to try it")):
         ax.set_xlim(0, 1.45)
         ax.set_xticks([])
         ax.set_xlabel(label, fontsize=9, color="#555555")
@@ -195,13 +239,13 @@ def fig_loyalty(df: pd.DataFrame, zone: str = population.FRANCE, highlight: str 
     rows = keep.set_index("vendor")
     if highlight in rows.index and pd.notna(rows.loc[highlight, "retention"]):
         r = rows.loc[highlight]
-        title = (f"{zone} : {pct(r['retention'])} des utilisateurs de {highlight} veulent le garder, "
-                 f"et {pct(r['attraction'])} des autres veulent l'essayer")
+        title = (f"{zone_label(zone)}: {pct(r['retention'])} of {highlight} users want to keep it, "
+                 f"and {pct(r['attraction'])} of the others want to try it")
     else:
-        title = f"{zone} : fidélité et attrait des fournisseurs de modèles"
+        title = f"{zone_label(zone)}: loyalty and attraction of model vendors"
     fig.suptitle(textwrap.fill(title, 80), x=0.01, ha="left", fontweight="bold", fontsize=12)
-    return _finish(fig, f"Population : répondants ({zone}) ayant répondu aux deux questions (utilisé et voulu). "
-                        f"Hachuré : moins de {population.MIN_N} utilisateurs (chiffre fragile).")
+    return _finish(fig, f"Population: respondents ({zone_label(zone)}) who answered both questions (used and "
+                        f"wanted). Hatched: fewer than {population.MIN_N} users (fragile figure).")
 
 
 # ---------------------------------------------------------------------------
@@ -213,9 +257,9 @@ def fig_alongside_us(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> plt.F
     """Stacked bar per zone: users of `vendor` who also used an American vendor, other vendors only, or it alone."""
     table = llm.alongside_us_vendors(df, vendor).set_index("Zone")
     parts = [
-        ("share_with_us", "aussi un modèle américain", HIGHLIGHT),
-        ("share_other_only", "d'autres modèles, non américains", CONTEXT_DARK),
-        ("share_alone", f"{vendor} seul", CONTEXT),
+        ("share_with_us", "also an American model", HIGHLIGHT),
+        ("share_other_only", "other, non-American models only", CONTEXT_DARK),
+        ("share_alone", f"{vendor} alone", CONTEXT),
     ]
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     for i, zone in enumerate(population.ZONES):
@@ -223,7 +267,7 @@ def fig_alongside_us(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> plt.F
         left = 0.0
         n = int(row["n_users"])
         if not n:
-            ax.text(0, i, "aucun utilisateur avec ces filtres", va="center", fontsize=9, color=TEXT)
+            ax.text(0, i, "no user with these filters", va="center", fontsize=9, color=TEXT)
             continue
         hatch = None if population.is_reliable(n) else "///"
         for column, label, colour in parts:
@@ -234,7 +278,7 @@ def fig_alongside_us(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> plt.F
                         color="white" if colour != CONTEXT else TEXT)
             left += share
         ax.text(1.01, i, f"n = {n}", va="center", fontsize=9, color=TEXT)
-    ax.set_yticks(range(len(population.ZONES)), population.ZONES)
+    ax.set_yticks(range(len(population.ZONES)), [zone_label(z) for z in population.ZONES])
     ax.invert_yaxis()
     ax.set_xlim(0, 1.12)
     ax.set_xticks([])
@@ -243,10 +287,9 @@ def fig_alongside_us(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> plt.F
 
     fr = table.loc[population.FRANCE]
     if fr["n_users"]:
-        title = (f"France : {pct(fr['share_with_us'])} des utilisateurs de {vendor} utilisent aussi "
-                 "un modèle américain")
+        title = f"France: {pct(fr['share_with_us'])} of {vendor} users also use an American model"
     else:
-        title = f"Utilisateurs de {vendor} : quels autres fournisseurs ?"
+        title = f"{vendor} users: which other vendors?"
     _title(ax, title)
-    return _finish(fig, f"Population : répondants de chaque zone ayant utilisé {vendor} l'an dernier. "
-                        f"Fournisseurs américains : {', '.join(llm.US_VENDORS)}.", bottom=0.13)
+    return _finish(fig, f"Population: respondents of each zone who used {vendor} last year. "
+                        f"American vendors: {', '.join(llm.US_VENDORS)}.", bottom=0.13)
