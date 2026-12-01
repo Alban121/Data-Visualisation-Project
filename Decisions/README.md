@@ -61,3 +61,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0013](0013-axe4-microsoft-logiciels-libres.md) | Usages de l'écosystème Microsoft et des logiciels libres | Acceptée |
 | [0014](0014-logique-partagee-socle.md) | La logique utilisée par plusieurs axes vit dans le socle | Proposée |
 | [0015](0015-tableau-de-bord-principal.md) | Tableau de bord principal : contenu, formulation du message et liste des agents américains | Proposée |
+| [0018](0018-axe1-affichage-anglais.md) | Axe 1 : la page s'affiche en anglais | Proposée |
