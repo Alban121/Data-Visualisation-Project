@@ -23,9 +23,10 @@ Nouveau sur Git, GitHub ou les agents IA ? Commence par le guide
   où faut-il pousser ? » La DINUM promeut un écosystème (Mistral, OVHcloud, Scaleway, logiciels libres) : elle veut
   savoir s'il existe en France un vivier de développeurs qui le pratique déjà
   ([décision 0017](Decisions/0017-question-commanditaire-et-role-des-axes.md)).
-- **Message du tableau de bord principal** : « En France, les développeurs qui ont répondu utilisent 2,5 fois plus
-  Mistral que leurs voisins d'Europe de l'Ouest, et 6 fois plus OVHcloud. Mais presque toujours en complément des
-  solutions américaines, pas à leur place. »
+- **Message du tableau de bord principal** : « En France, 2,5 fois plus de Mistral et 6 fois plus d'OVHcloud qu'en
+  Europe de l'Ouest, le plus souvent en complément des solutions américaines »
+  ([décision 0015](Decisions/0015-tableau-de-bord-principal.md)). Mistral est utilisé avec un modèle américain par
+  97 % de ses utilisateurs en France, OVHcloud avec AWS, Azure ou Google Cloud par 58 % des siens.
 
 Sujet choisi en groupe, en présentiel, le 2026-11-27 : voir les décisions
 [0003](Decisions/0003-theme-commanditaire-message.md) (thème, commanditaire, message),
