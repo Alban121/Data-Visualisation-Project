@@ -65,3 +65,33 @@ def test_population_caption_text():
 def test_population_caption_flags_small_groups():
     assert "fragile" in population.Population("x", 2026, 12).caption()
     assert "fragile" not in population.Population("x", 2026, 400).caption()
+
+
+def test_wilson_interval():
+    from so_app.stats import wilson_interval
+    low, high = wilson_interval(50, 418)
+    assert round(low, 3) == 0.092 and round(high, 3) == 0.154
+    assert wilson_interval(0, 20)[0] == 0.0 and wilson_interval(20, 20)[1] == 1.0
+    assert all(x != x for x in wilson_interval(0, 0))  # nan when nobody answered
+
+
+def test_intervals_overlap():
+    from so_app.stats import intervals_overlap
+    assert intervals_overlap((0.1, 0.3), (0.2, 0.4))
+    assert not intervals_overlap((0.09, 0.15), (0.035, 0.048))
+
+
+def test_style_formats():
+    from so_app.style import pct, ratio
+    assert pct(0.123, 1) == "12,3 %" and pct(float("nan")) == "–"
+    assert ratio(2.517) == "2,5"
+
+
+def test_org_size_groups_and_filter():
+    df = pd.DataFrame({"OrgSize": ["Less than 20 employees", "10,000 or more employees", None],
+                       "Group": ["a", "b", None]})
+    groups = df["OrgSize"].map(population.ORG_SIZE_GROUPS)
+    assert groups.tolist()[:2] == ["Moins de 100 salariés", "1 000 salariés et plus"]
+    assert set(population.ORG_SIZE_GROUPS.values()) == set(population.ORG_SIZE_ORDER)
+    assert len(population.filter_by_selections(df, {"Group": []})) == 3  # empty = everyone, unknown kept
+    assert len(population.filter_by_selections(df, {"Group": ["a"]})) == 1

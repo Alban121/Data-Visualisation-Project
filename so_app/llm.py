@@ -19,6 +19,7 @@ from __future__ import annotations
 import pandas as pd
 
 from so_app import multiselect, population
+from so_app.stats import wilson_interval  # noqa: F401  (shared, re-exported)
 
 USED = "LLMHaveWorkedWith"
 WANTED = "LLMWantToWorkWith"
@@ -162,17 +163,6 @@ def alongside_us_vendors(df: pd.DataFrame, vendor: str = FRENCH_VENDOR) -> pd.Da
 # ---------------------------------------------------------------------------
 # Statistical support and key figures
 # ---------------------------------------------------------------------------
-
-
-def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95% confidence interval of a share k/n (Wilson method, valid for small n and shares near 0)."""
-    if n == 0:
-        return float("nan"), float("nan")
-    p = k / n
-    denom = 1 + z**2 / n
-    centre = (p + z**2 / (2 * n)) / denom
-    half = z * ((p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5) / denom
-    return max(0.0, float(centre - half)), min(1.0, float(centre + half))
 
 
 def gap_is_clear(df: pd.DataFrame, vendor: str = FRENCH_VENDOR) -> bool:

@@ -17,6 +17,8 @@ import math
 import pandas as pd
 
 from so_app import population
+from so_app.population import filter_by_selections as filter_respondents  # noqa: F401  (shared)
+from so_app.stats import wilson_interval  # noqa: F401  (shared, re-exported)
 
 AVOID = "AIAvoid"
 AI_TOOLS = "AISelect"
@@ -60,17 +62,8 @@ AGE_GROUPS = {
 }
 AGE_ORDER = ["Moins de 25 ans", "25-34 ans", "35-44 ans", "45 ans et plus"]
 
-ORG_SIZE_GROUPS = {
-    "Just me - I am a freelancer, sole proprietor, etc.": "Seul (indépendant)",
-    "Less than 20 employees": "Moins de 100 salariés",
-    "20 to 99 employees": "Moins de 100 salariés",
-    "100 to 499 employees": "100 à 999 salariés",
-    "500 to 999 employees": "100 à 999 salariés",
-    "1,000 to 4,999 employees": "1 000 salariés et plus",
-    "5,000 to 9,999 employees": "1 000 salariés et plus",
-    "10,000 or more employees": "1 000 salariés et plus",
-}
-ORG_SIZE_ORDER = ["Seul (indépendant)", "Moins de 100 salariés", "100 à 999 salariés", "1 000 salariés et plus"]
+ORG_SIZE_GROUPS = population.ORG_SIZE_GROUPS
+ORG_SIZE_ORDER = population.ORG_SIZE_ORDER
 
 ROLE_GROUPS = {
     "Developer, full-stack": "Développeur full-stack",
@@ -155,29 +148,6 @@ def add_profile_columns(df: pd.DataFrame) -> pd.DataFrame:
     if "ExperienceBand" not in out.columns:
         out = population.add_experience_band(out)
     return out
-
-
-def filter_respondents(df: pd.DataFrame, selections: dict[str, list[str]]) -> pd.DataFrame:
-    """Keep respondents matching every non-empty selection.
-
-    `selections` maps a column (e.g. "AgeGroup") to the accepted values. An empty list means
-    "everyone": the respondents whose value is unknown are then kept too.
-    """
-    mask = pd.Series(True, index=df.index)
-    for column, values in selections.items():
-        if values:
-            mask &= df[column].isin(values)
-    return df[mask]
-
-
-def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95 % Wilson confidence interval of a share k / n (better than the normal one for small n)."""
-    if n == 0:
-        return (math.nan, math.nan)
-    p = k / n
-    centre = (p + z**2 / (2 * n)) / (1 + z**2 / n)
-    half = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
-    return (max(0.0, centre - half), min(1.0, centre + half))
 
 
 def reason_shares(df: pd.DataFrame, by: str = "Zone") -> pd.DataFrame:

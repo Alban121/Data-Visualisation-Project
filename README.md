@@ -4,7 +4,8 @@ Projet final du cours **Data Visualisation** (ECE Paris, ING4, majeure Data & IA
 une application **Streamlit** qui analyse le **Stack Overflow Developer Survey 2026** pour un commanditaire du marché
 français.
 
-> 🚧 Projet en cours de cadrage. Les sections marquées *À compléter* seront remplies au fil du projet.
+> L'app est complète : tableau de bord principal et six axes d'analyse. Lancement en trois commandes, voir
+> [Installation](#installation). Architecture : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Contexte
 
