@@ -25,8 +25,12 @@ commanditaire, les populations et les axes ne changent pas. La formulation du me
 - **Rôle des axes 4 et 5** :
   - axe 4 (écosystème Microsoft et logiciels libres) : la DINUM promeut aussi les logiciels libres ; l'axe mesure le
     vivier de compétences sur le libre face aux outils Microsoft, en France et en Europe de l'Ouest ;
-  - axe 5 (réticences envers l'IA) : pour faire adopter des outils d'IA, y compris français (Mistral), il faut savoir
-    ce qui retient ceux qui les évitent.
+  - axe 5 (réticences envers l'IA) : il dit sur quel argument promouvoir une IA française (Mistral). L'argument
+    habituel, la souveraineté et la protection des données, ne vise pas le frein qui distingue la France : la
+    confidentialité est citée par 10,2 % des répondants en France contre 13,5 % en Europe de l'Ouest, sans écart net.
+    Les raisons qui pèsent nettement plus en France sont l'éthique (19,6 % contre 15,0 %) et l'environnement
+    (18,7 % contre 10,2 %) (`AIAvoid`, 2026, n = 551 et 4 111, intervalles de Wilson à 95 % disjoints). La sobriété
+    des modèles et la transparence répondent mieux à ces freins.
 
 ## Fonctionnement
 - La question à jour est reprise dans le `README.md`. La décision 0003 et le dossier
