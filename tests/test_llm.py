@@ -97,8 +97,8 @@ def test_alongside_us_vendors(survey):
 
 def test_filter_by_experience(survey):
     assert len(llm.filter_respondents(survey, [])) == len(survey)
-    kept = llm.filter_respondents(survey, ["0-2 ans"])
-    assert set(kept["ExperienceBand"].astype(object)) == {"0-2 ans"}
+    kept = llm.filter_respondents(survey, ["0-2 years"])
+    assert set(kept["ExperienceBand"].astype(object)) == {"0-2 years"}
 
 
 def test_wilson_interval():
