@@ -18,8 +18,10 @@ Nouveau sur Git, GitHub ou les agents IA ? Commence par le guide
 
 - **Thème** : Technologies
 - **Commanditaire** : la DINUM (direction interministérielle du numérique)
-- **Question du commanditaire** : « Les développeurs en France sont-ils prêts à adopter des solutions françaises et
-  européennes, et où faut-il pousser ? »
+- **Question du commanditaire** : « Les développeurs en France sont-ils prêts à adopter des solutions françaises, et
+  où faut-il pousser ? » La DINUM promeut un écosystème (Mistral, OVHcloud, Scaleway, logiciels libres) : elle veut
+  savoir s'il existe en France un vivier de développeurs qui le pratique déjà
+  ([décision 0017](Decisions/0017-question-commanditaire-et-role-des-axes.md)).
 - **Message du tableau de bord principal** : « En France, les développeurs qui ont répondu utilisent 2,5 fois plus
   Mistral que leurs voisins d'Europe de l'Ouest, et 6 fois plus OVHcloud. Mais presque toujours en complément des
   solutions américaines, pas à leur place. »
