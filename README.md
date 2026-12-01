@@ -46,9 +46,16 @@ Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'
 | 1. IA générative : Mistral face aux modèles américains | LuanaDeduit | axe/ia-generative-mistral-LuanaDeduit |
 | 2. Agents de code : Mistral Vibe face à Copilot et Claude Code | LindaMinet | `axe/agents-de-code-LindaMinet` |
 | 3. Cloud : OVHcloud et Scaleway face aux grands fournisseurs américains | jerrywng | axe/cloud-ovh-scaleway-jerrywng |
-| 4. Écosystème Microsoft face au libre | *À compléter* | *À compléter* |
+| 4. Écosystème Microsoft face au libre | Sacha Kefif (`SachaKefif`) | `axe/microsoft-logiciels-libres-SachaKefif` |
 | 5. Réticences envers l'IA | Paul FIEVET | axe/reticences-ia-paulfvt |
 | 6. Qui choisit les solutions françaises ? | Alban121 | axe/qui-choisit-solutions-francaises-Alban121 |
+
+L'axe 4 compare les langages, les bases de données et les technologies web utilisés en France et en Europe de
+l'Ouest. Dans le menu Streamlit, **Microsoft et logiciels libres** donne accès aux usages 2026, aux co-usages de
+deux outils et à la comparaison avec 2025. Les filtres portent sur la famille de technologies et l'expérience
+professionnelle. [Décision 0013](Decisions/0013-axe4-microsoft-logiciels-libres.md) ·
+[Harmonisation](docs/HARMONISATION.md#axe-4--écosystème-microsoft-et-logiciels-libres) ·
+[Notebook d'exploration](notebooks/axe4_microsoft_logiciels_libres.ipynb)
 
 ## Livrables
 
@@ -85,7 +92,7 @@ Détail des fichiers, du flux des données et du cache dans [`docs/ARCHITECTURE.
 │   ├── utilisation-agents-ia-github.md  # Guide Git, GitHub et agents IA pour débutants
 │   ├── proposition-sujet-dinum.md  # Sujet retenu : chiffres vérifiés, axes, limites
 │   ├── ARCHITECTURE.md     # Architecture technique
-│   └── HARMONISATION.md    # Correspondances 2025 / 2026 (à rédiger)
+│   └── HARMONISATION.md    # Correspondances 2025 / 2026
 ├── Decisions/              # Décisions du projet : quoi, comment, pourquoi
 ├── AGENTS.md               # Règles pour les agents IA (CLAUDE.md y renvoie)
 ├── remarques.md            # Remarques du groupe : critiques, doutes, points à trancher
@@ -116,6 +123,9 @@ uv run python get_data.py --year 2026   # seulement l'enquête 2026
 uv run pytest                           # lance les tests
 uv run jupyter lab                      # ouvre les notebooks d'exploration
 ```
+
+Pour ajouter la comparaison historique à une installation qui ne contient que les données 2026, exécuter
+`uv run python get_data.py --year 2025`.
 
 ## Données
 

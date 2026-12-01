@@ -58,3 +58,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0010](0010-axe5-definitions.md) | Axe 5 (réticences envers l'IA) : indicateurs, groupes de profils, pas de 2025 | Acceptée |
 | [0011](0011-axe1-definitions.md) | Axe 1 (IA générative) : indicateurs, filtres et comparaison 2025 reportée | Proposée |
 | [0012](0012-axe6-definitions.md) | Axe 6 (qui choisit les solutions françaises ?) : indicateur, rôles d'achat, groupes, pas de 2025 | Acceptée |
+| [0013](0013-axe4-microsoft-logiciels-libres.md) | Usages de l'écosystème Microsoft et des logiciels libres | Proposée |

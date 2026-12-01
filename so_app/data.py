@@ -23,13 +23,15 @@ def _path(year: int, index: int, data_dir: Path | None = None) -> Path:
     return path
 
 
-def load_survey(year: int = 2026, data_dir: Path | None = None) -> pd.DataFrame:
+def load_survey(
+    year: int = 2026, data_dir: Path | None = None, *, columns: tuple[str, ...] | None = None,
+) -> pd.DataFrame:
     """Return the raw answers of one survey year, one row per respondent.
 
-    Columns are kept as published. Numeric questions answered as text (WorkExp, YearsCode)
-    are converted to numbers; any answer that is not a number becomes NaN.
+    Columns are kept as published. Pass columns to load only a subset. Numeric questions
+    answered as text (WorkExp, YearsCode) are converted to numbers; other answers become NaN.
     """
-    df = pd.read_csv(_path(year, 0, data_dir), low_memory=False)
+    df = pd.read_csv(_path(year, 0, data_dir), usecols=columns, low_memory=False)
     for col in ("WorkExp", "YearsCode"):
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
