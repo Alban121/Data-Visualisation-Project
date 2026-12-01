@@ -8,7 +8,7 @@ import streamlit as st
 from so_app import data, population
 
 
-@st.cache_data(show_spinner="Chargement de l'enquête…")
+@st.cache_data(show_spinner="Loading the survey…")
 def get_survey(year: int = 2026, columns: tuple[str, ...] | None = None) -> pd.DataFrame:
     """Survey answers cached per year and requested column set."""
     return data.load_survey(year, columns=columns)
@@ -34,6 +34,6 @@ def population_caption(pop: population.Population) -> None:
 
 def missing_data_stop(error: FileNotFoundError) -> None:
     """Friendly message when get_data.py has not been run yet."""
-    st.error(f"Données introuvables : {error}")
+    st.error(f"Data not found: {error}")
     st.code("uv run python get_data.py", language="bash")
     st.stop()
