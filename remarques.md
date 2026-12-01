@@ -99,7 +99,7 @@ la garder comme archive, comme `cadrage/sujet-delegation-ia-paulfvt`, puisque la
 - **Date** : 2026-12-01
 - **Auteur** : paulfvt
 - **Concerne** : [0010](Decisions/0010-axe5-definitions.md), axe 5
-- **Statut** : Traitée (chiffres corrigés dans la 0010 : la décision elle-même ne change pas)
+- **Statut** : Traitée par [0010](Decisions/0010-axe5-definitions.md) (chiffres corrigés dans la 0010 : la décision elle-même ne change pas)
 
 Dans ses raisons, la décision 0010 écrit que la répartition par expérience est proche entre les deux zones. Les
 répondants français à `AIAvoid` sont en fait un peu plus juniors : 13,3 % ont 0 à 2 ans d'expérience contre 8,8 %
