@@ -29,7 +29,7 @@ st.caption("Pour la DINUM · Stack Overflow Developer Survey 2026 · répondants
 st.markdown(
     "**La question de la DINUM :** les développeurs en France sont-ils prêts à adopter des solutions françaises, "
     "et où faut-il pousser ? **Réponse des données :** ils les adoptent nettement plus que leurs voisins, mais "
-    "surtout en complément des solutions américaines, pas à leur place."
+    "le plus souvent en complément des solutions américaines."
 )
 common.volunteer_note()
 
