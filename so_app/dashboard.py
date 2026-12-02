@@ -70,8 +70,8 @@ AXES = (
          "for next year.", "pages/3_Cloud_FR_vs_US.py"),
     Axis(4, "Microsoft and open source", "In France, SQL Server is cited less and PostgreSQL more.",
          "pages/4_Microsoft_et_logiciels_libres.py"),
-    Axis(5, "Reluctance towards AI", "In France, more respondents avoid AI, but most of those who distrust it "
-         "still use it.", "pages/5_Reticences_IA.py"),
+    Axis(5, "Reluctance towards AI", "In France, more respondents avoid AI, but most of those wary of it still "
+         "use it.", "pages/5_Reticences_IA.py"),
     Axis(6, "Who chooses French solutions?", "The French lead holds in every profile, and it is strongest among "
          "those who decide on tool purchases.", "pages/6_Qui_choisit_les_solutions_francaises.py"),
 )
