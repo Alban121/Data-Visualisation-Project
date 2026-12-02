@@ -157,3 +157,18 @@ def test_figures_build(survey):
             reticences.NOT_AVOIDING_LABEL, "Age", FRANCE),
     ]
     assert all(len(fig.axes) == 1 for fig in figs)
+
+
+def test_salary_groups_with_dollar_signs_do_not_break_the_figure():
+    """Two "$" in a title or a label made matplotlib parse mathtext and crash ("$40k to $60k")."""
+    table = pd.DataFrame({
+        "group": ["Under $40k", "$40k to $60k", "$60k to $90k", "$90k and over"],
+        "n_answered": [100, 100, 100, 100],
+        "n_reason": [10, 20, 30, 40],
+        "share": [0.1, 0.2, 0.3, 0.4],
+        "reliable": [True, True, True, True],
+    })
+    fig = reticences_charts.fig_reason_by_profile(table, "Privacy or security", "Annual salary (USD)", FRANCE)
+    fig.canvas.draw()  # lays out every text, where the crash happened
+    labels = [label.get_text() for label in fig.axes[0].get_xticklabels()]
+    assert r"\$40k to \$60k" in labels
