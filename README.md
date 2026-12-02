@@ -131,6 +131,11 @@ uv run jupyter lab                      # ouvre les notebooks d'exploration
 Pour ajouter la comparaison historique à une installation qui ne contient que les données 2026, exécuter
 `uv run python get_data.py --year 2025`.
 
+Si un fichier d'enquête manque au lancement, l'app le télécharge elle-même (une fois par serveur, environ une
+minute) : c'est ce qui la fait tourner sur Streamlit Community Cloud sans étape manuelle
+([décision 0021](Decisions/0021-telechargement-auto-des-donnees.md)). `get_data.py` reste la commande conseillée en
+local.
+
 ## Données
 
 - [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026) : `survey_results_public.csv` et
