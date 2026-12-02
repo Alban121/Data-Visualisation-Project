@@ -121,6 +121,10 @@ effectifs et les parts par `microsoft.py` à partir de la colonne d'usage harmon
 historique). Le compteur `axe4_filters_version` réinitialise leurs widgets. Les calculs et figures sont produits à
 chaque interaction à partir des réponses déjà mises en cache par le socle.
 
+Détail de l'axe 6 : décision [0012](../Decisions/0012-axe6-definitions.md), exploration
+`notebooks/axe6_qui_choisit_solutions_francaises.ipynb` (mêmes fonctions que la page : `so_app/choix.py` et
+`so_app/choix_charts.py`).
+
 ## Reproductibilité
 
 - Dépendances figées dans `uv.lock` (Python 3.13).
