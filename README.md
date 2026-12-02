@@ -4,8 +4,36 @@ Projet final du cours **Data Visualisation** (ECE Paris, ING4, majeure Data & IA
 une application **Streamlit** qui analyse le **Stack Overflow Developer Survey 2026** pour un commanditaire du marché
 français.
 
-> L'app est complète : tableau de bord principal et six axes d'analyse. Lancement en trois commandes, voir
-> [Installation](#installation). Architecture : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+> L'app est complète : tableau de bord principal et six axes d'analyse. Lancement en trois commandes, juste en dessous
+> ([Installation](#installation)). Architecture : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Installation
+
+Prérequis : [uv](https://docs.astral.sh/uv/) (il installe lui-même Python 3.13 si besoin) et Git.
+
+```bash
+git clone https://github.com/Alban121/Data-Visualisation-Project.git
+cd Data-Visualisation-Project
+uv sync                          # crée .venv et installe les dépendances figées dans uv.lock
+uv run python get_data.py        # télécharge les enquêtes 2026 et 2025 + le questionnaire 2025 (PDF) dans data/ (~260 Mo, une seule fois)
+uv run streamlit run app.py      # lance l'app sur http://localhost:8501
+```
+
+Autres commandes utiles :
+
+```bash
+uv run python get_data.py --year 2026   # seulement l'enquête 2026
+uv run pytest                           # lance les tests
+uv run jupyter lab                      # ouvre les notebooks d'exploration
+```
+
+Pour ajouter la comparaison historique à une installation qui ne contient que les données 2026, exécuter
+`uv run python get_data.py --year 2025`.
+
+Si un fichier d'enquête manque au lancement, l'app le télécharge elle-même (une fois par serveur, environ une
+minute) : c'est ce qui la fait tourner sur Streamlit Community Cloud sans étape manuelle
+([décision 0021](Decisions/0021-telechargement-auto-des-donnees.md)). `get_data.py` reste la commande conseillée en
+local.
 
 ## Contexte
 
@@ -104,34 +132,6 @@ Détail des fichiers, du flux des données et du cache dans [`docs/ARCHITECTURE.
 
 Principe clé du sujet : **l'analyse est séparée de l'interface**. Les pages Streamlit appellent des fonctions de
 `so_app/` et ne font pas de calcul elles-mêmes.
-
-## Installation
-
-Prérequis : [uv](https://docs.astral.sh/uv/) (il installe lui-même Python 3.13 si besoin) et Git.
-
-```bash
-git clone https://github.com/Alban121/Data-Visualisation-Project.git
-cd Data-Visualisation-Project
-uv sync                          # crée .venv et installe les dépendances figées dans uv.lock
-uv run python get_data.py        # télécharge les enquêtes 2026 et 2025 + le questionnaire 2025 (PDF) dans data/ (~260 Mo, une seule fois)
-uv run streamlit run app.py      # lance l'app sur http://localhost:8501
-```
-
-Autres commandes utiles :
-
-```bash
-uv run python get_data.py --year 2026   # seulement l'enquête 2026
-uv run pytest                           # lance les tests
-uv run jupyter lab                      # ouvre les notebooks d'exploration
-```
-
-Pour ajouter la comparaison historique à une installation qui ne contient que les données 2026, exécuter
-`uv run python get_data.py --year 2025`.
-
-Si un fichier d'enquête manque au lancement, l'app le télécharge elle-même (une fois par serveur, environ une
-minute) : c'est ce qui la fait tourner sur Streamlit Community Cloud sans étape manuelle
-([décision 0021](Decisions/0021-telechargement-auto-des-donnees.md)). `get_data.py` reste la commande conseillée en
-local.
 
 ## Données
 
