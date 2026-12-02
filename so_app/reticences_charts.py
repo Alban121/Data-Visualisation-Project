@@ -38,13 +38,21 @@ plt.rcParams.update(
 
 
 
+def _plain(text: object) -> str:
+    """Escape "$" so matplotlib draws it as a dollar sign.
+
+    Between two "$", matplotlib reads mathtext: salary groups such as "$40k to $60k" crashed the figure.
+    """
+    return str(text).replace("$", r"\$")
+
+
 def _wrap(label: str, width: int = 28) -> str:
-    return textwrap.fill(str(label), width)
+    return _plain(textwrap.fill(str(label), width))
 
 
 def _title(ax: plt.Axes, text: str) -> None:
     """Gesture 1: the title states the finding. Wrapped so it is never cut."""
-    ax.set_title(textwrap.fill(text, 60), pad=10)
+    ax.set_title(_plain(textwrap.fill(text, 60)), pad=10)
 
 
 def _finish(fig: plt.Figure, ax: plt.Axes, source_text: str, fragile: bool) -> plt.Figure:
@@ -53,7 +61,7 @@ def _finish(fig: plt.Figure, ax: plt.Axes, source_text: str, fragile: bool) -> p
     note = f"{SOURCE} {source_text}"
     if fragile:
         note += f" Hatched bars: fewer than {population.MIN_N} respondents, fragile figure."
-    fig.text(0.01, 0.005, textwrap.fill(note, 120), fontsize=8, color="#777777", ha="left", va="bottom")
+    fig.text(0.01, 0.005, _plain(textwrap.fill(note, 120)), fontsize=8, color="#777777", ha="left", va="bottom")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     return fig
 
