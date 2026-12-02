@@ -5,15 +5,16 @@ import pandas as pd
 from matplotlib.patches import Patch
 from so_app import cloud, population
 
-HIGHLIGHT = '#D9480F'
-CONTEXT = '#BDBDBD'
-CONTEXT_DARK = '#6E6E6E'
+from so_app import style
+from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT  # shared colours (decision 0014)
+
 TEXT = '#253142'
 SOURCE = 'Source: Stack Overflow Developer Survey 2026 · ODbL 1.0.'
 
 
 def pct(x, digits=1):
-    return 'N/A' if pd.isna(x) else f'{x:.{digits}%}'
+    """Shared percentage format, one decimal by default on this axis; N/A when there is no answer."""
+    return 'N/A' if pd.isna(x) else style.pct(x, digits)
 
 
 def _figure(size):

@@ -18,9 +18,7 @@ import pandas as pd
 from matplotlib.lines import Line2D
 
 from so_app import agents, population
-from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT, TEXT, pct  # noqa: F401  (shared look, re-exported)
-
-SOURCE = "Source : Stack Overflow Developer Survey 2026."
+from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT, SOURCE, TEXT, pct  # noqa: F401  (shared look, re-exported)
 
 plt.rcParams.update(
     {
@@ -64,14 +62,14 @@ def gap_title(usage: pd.DataFrame, agent: str) -> str:
     fr_low, fr_high = agents.wilson_interval(int(fr["n_used"]), int(fr["n_used_answered"]))
     eo_low, eo_high = agents.wilson_interval(int(eo["n_used"]), int(eo["n_used_answered"]))
     if fr_low > eo_high and eo["used_share"] > 0:
-        ratio = str(round(fr["used_share"] / eo["used_share"], 1)).replace(".", ",")
-        return f"{agent} : {ratio} fois plus utilisé en France qu'en Europe de l'Ouest"
+        ratio = round(fr["used_share"] / eo["used_share"], 1)
+        return f"{agent}: used {ratio} times more in France than in Western Europe"
     if eo_low > fr_high and fr["used_share"] > 0:
-        ratio = str(round(eo["used_share"] / fr["used_share"], 1)).replace(".", ",")
-        return f"{agent} : {ratio} fois moins utilisé en France qu'en Europe de l'Ouest"
+        ratio = round(eo["used_share"] / fr["used_share"], 1)
+        return f"{agent}: used {ratio} times less in France than in Western Europe"
     if eo_low > fr_high:
-        return f"{agent} : plus utilisé en Europe de l'Ouest qu'en France"
-    return f"{agent} : pas d'écart net entre la France et l'Europe de l'Ouest (intervalles qui se chevauchent)"
+        return f"{agent}: used more in Western Europe than in France"
+    return f"{agent}: no clear gap between France and Western Europe (overlapping intervals)"
 
 
 # ---------------------------------------------------------------------------
@@ -83,7 +81,7 @@ def fig_france_vs_europe(df: pd.DataFrame, agent: str = agents.FRENCH_AGENT) -> 
     """Used and wanted shares of one agent in France (colour) and Western Europe (grey), with 95% intervals."""
     usage = agents.usage_and_intent(df, agents=[agent]).set_index("Zone").reindex(population.ZONES)
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
-    measures = [("used", "Utilisé l'an dernier"), ("wanted", "Voulu pour les 6 prochains mois")]
+    measures = [("used", agents.USED_LABEL), ("wanted", agents.WANTED_LABEL)]
     y = 0
     yticks, ylabels, highs = [], [], [0.05]
     for measure, label in measures:
@@ -110,8 +108,8 @@ def fig_france_vs_europe(df: pd.DataFrame, agent: str = agents.FRENCH_AGENT) -> 
     _title(ax, gap_title(usage, agent))
     return _finish(
         fig,
-        "Population : répondants de chaque zone ayant répondu à la question sur les agents de code "
-        "(utilisés / voulus). Traits : intervalle de confiance à 95 %.",
+        "Population: respondents of each zone who answered the coding agents question "
+        "(used / wanted). Lines: 95% confidence interval.",
     )
 
 
@@ -147,22 +145,22 @@ def fig_used_vs_wanted(df: pd.DataFrame, zone: str = population.FRANCE, top: int
             label.set_fontweight("bold")
     ax.set_xlim(0, min(1, chosen[["used_share", "wanted_share"]].max().max() + 0.22))
     ax.set_xticks([])
-    ax.set_xlabel("○ utilisé l'an dernier   →   ● voulu pour les 6 prochains mois", fontsize=9, color="#555555")
+    ax.set_xlabel("○ used in the past year   →   ● wanted for the next 6 months", fontsize=9, color="#555555")
 
     n_used = int(usage["n_used_answered"].max()) if len(usage) else 0
     n_wanted = int(usage["n_wanted_answered"].max()) if len(usage) else 0
     row = usage.set_index("agent").reindex([highlight]).iloc[0]
     if pd.notna(row["used_share"]):
-        verb = "plus" if row["wanted_share"] > row["used_share"] else "moins"
-        title = (f"{zone} : {highlight} est {verb} voulu ({pct(row['wanted_share'])}) "
-                 f"qu'utilisé ({pct(row['used_share'])})")
+        verb = "more" if row["wanted_share"] > row["used_share"] else "less"
+        title = (f"{zone}: {highlight} is {verb} wanted ({pct(row['wanted_share'])}) "
+                 f"than used ({pct(row['used_share'])})")
     else:
-        title = f"{zone} : agents de code utilisés et voulus"
+        title = f"{zone}: coding agents used and wanted"
     _title(ax, title)
     return _finish(
         fig,
-        f"Population : répondants ({zone}) ayant répondu à la question « utilisé » (n = {n_used}) "
-        f"et « voulu » (n = {n_wanted}). Chaque part est calculée sur son propre dénominateur.",
+        f"Population: respondents ({zone}) who answered the \"used\" question (n = {n_used:,}) "
+        f"and the \"wanted\" question (n = {n_wanted:,}). Each share has its own denominator.",
     )
 
 
@@ -201,15 +199,15 @@ def fig_retention(df: pd.DataFrame, zone: str = population.FRANCE, highlight: st
     rows = keep.set_index("agent")
     reference = "GitHub Copilot" if highlight != "GitHub Copilot" else "Claude Code"
     if highlight in rows.index and reference in rows.index:
-        title = (f"{zone} : {pct(rows.loc[highlight, 'retention'])} des utilisateurs veulent garder {highlight}, "
-                 f"contre {pct(rows.loc[reference, 'retention'])} pour {reference}")
+        title = (f"{zone}: {pct(rows.loc[highlight, 'retention'])} of users want to keep {highlight}, "
+                 f"against {pct(rows.loc[reference, 'retention'])} for {reference}")
     else:
-        title = f"{zone} : part des utilisateurs qui veulent garder leur agent"
+        title = f"{zone}: share of users who want to keep their agent"
     _title(ax, title)
     return _finish(
         fig,
-        f"Population : répondants ({zone}) ayant utilisé l'agent et répondu à la question « voulu ». "
-        f"Agents d'au moins {min_users} utilisateurs. Hachuré : moins de {population.MIN_N} utilisateurs.",
+        f"Population: respondents ({zone}) who used the agent and answered the \"wanted\" question. "
+        f"Agents with at least {min_users} users. Hatched: fewer than {population.MIN_N} users.",
     )
 
 
@@ -221,7 +219,7 @@ def fig_retention(df: pd.DataFrame, zone: str = population.FRANCE, highlight: st
 def fig_agents_per_user(df: pd.DataFrame, zone: str = population.FRANCE, agent: str = agents.FRENCH_AGENT) -> plt.Figure:
     """Grouped bars on a common scale: how many agents users of `agent` use, compared with other users."""
     table, counts = agents.agents_count_distribution(df, agent=agent, zone=zone)
-    groups = [f"Utilisateurs de {agent}", "Autres utilisateurs d'agents"]
+    groups = [f"{agent} users", "Other agent users"]
     table = table.reindex(columns=groups).fillna(0.0)
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     width = 0.38
@@ -234,18 +232,18 @@ def fig_agents_per_user(df: pd.DataFrame, zone: str = population.FRANCE, agent: 
                label=f"{group} (n = {n})")
         for i, v in zip(x, values):
             ax.text(i + offset, v + 0.008, pct(v), ha="center", fontsize=8.5, color=TEXT)
-    labels = {"1": "1 agent", "5 et plus": "5 agents ou plus"}
+    labels = {"1": "1 agent", "5 or more": "5 agents or more"}
     ax.set_xticks(list(x), [labels.get(i, f"{i} agents") for i in table.index])
     ax.spines["bottom"].set_visible(True)
     ax.set_yticks([])
     ax.legend(frameon=False, loc="upper right", fontsize=8.5)
     single_agent = table.loc["1"] if "1" in table.index else pd.Series({g: float("nan") for g in groups})
-    _title(ax, f"{zone} : {pct(single_agent[groups[0]])} des utilisateurs de {agent} n'utilisent que lui, "
-                 f"contre {pct(single_agent[groups[1]])} pour les autres")
+    _title(ax, f"{zone}: {pct(single_agent[groups[0]])} of {agent} users use only this agent, "
+                 f"against {pct(single_agent[groups[1]])} of other users")
     return _finish(
         fig,
-        f"Population : répondants ({zone}) ayant déclaré au moins un agent de code utilisé l'an dernier. "
-        "Part de chaque groupe selon le nombre d'agents utilisés.",
+        f"Population: respondents ({zone}) who reported at least one coding agent used in the past year. "
+        "Share of each group by number of agents used.",
     )
 
 
@@ -280,9 +278,9 @@ def fig_share_by_segment(df: pd.DataFrame, segment: str = "ExperienceBand", agen
     ax.set_xticks([])
     handles = [
         Line2D([], [], marker="o", ls="", color=HIGHLIGHT, label="France"),
-        Line2D([], [], marker="o", ls="", color=CONTEXT_DARK, label="Europe de l'Ouest"),
+        Line2D([], [], marker="o", ls="", color=CONTEXT_DARK, label=population.WESTERN_EUROPE),
         Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor=CONTEXT_DARK,
-               label=f"moins de {population.MIN_N} répondants (fragile)"),
+               label=f"fewer than {population.MIN_N} respondents (fragile)"),
     ]
     ax.legend(handles=handles, frameon=False, loc="upper left", bbox_to_anchor=(0, 0), ncol=3, fontsize=8.5)
     label = agents.SEGMENTS.get(segment, segment).lower()
@@ -291,12 +289,12 @@ def fig_share_by_segment(df: pd.DataFrame, segment: str = "ExperienceBand", agen
     eo = table[(table["Zone"] == population.WESTERN_EUROPE)].set_index("segment")["share"]
     common = fr.index.intersection(eo.index)
     if len(common) and (fr[common] > eo[common]).all():
-        title = f"{agent} est plus utilisé en France dans chaque groupe ({label})"
+        title = f"{agent} is used more in France in every group ({label})"
     else:
-        title = f"{agent} selon le groupe ({label}) : France et Europe de l'Ouest"
+        title = f"{agent} by group ({label}): France and Western Europe"
     _title(ax, title)
     return _finish(
         fig,
-        f"Population : répondants de chaque zone et de chaque groupe ayant répondu à la question sur les agents "
-        f"utilisés (n sous chaque point). Part qui a utilisé {agent} l'an dernier.",
+        f"Population: respondents of each zone and group who answered the question on agents used "
+        f"(n next to each dot). Share who used {agent} in the past year.",
     )

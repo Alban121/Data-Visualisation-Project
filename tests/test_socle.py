@@ -19,7 +19,7 @@ def survey():
 
 def test_add_zone(survey):
     zones = population.add_zone(survey)["Zone"].tolist()
-    assert zones[:4] == ["France", "France", "France", "Europe de l'Ouest"]
+    assert zones[:4] == ["France", "France", "France", "Western Europe"]
     assert pd.isna(zones[4])
 
 
@@ -29,9 +29,9 @@ def test_keep_zones_drops_other_countries(survey):
 
 def test_experience_band_handles_text(survey):
     bands = population.add_experience_band(survey)["ExperienceBand"].astype(object).tolist()
-    assert bands[:3] == ["0-2 ans", "3-5 ans", "11-20 ans"]
+    assert bands[:3] == ["0-2 years", "3-5 years", "11-20 years"]
     assert pd.isna(bands[3])
-    assert bands[4] == "21 ans et plus"
+    assert bands[4] == "21 years or more"
 
 
 def test_share_denominator_is_respondents_who_answered(survey):
@@ -45,7 +45,7 @@ def test_share_denominator_is_respondents_who_answered(survey):
 
 def test_share_by_zone(survey):
     shares = multiselect.share_selecting(population.keep_zones(survey), "Tools", by="Zone")
-    eo = shares[shares["Zone"] == "Europe de l'Ouest"].set_index("option")
+    eo = shares[shares["Zone"] == "Western Europe"].set_index("option")
     assert eo.loc["A", "share"] == 1.0 and eo.loc["A", "n_answered"] == 1
 
 
@@ -58,8 +58,8 @@ def test_count_options(survey):
 
 
 def test_population_caption_text():
-    caption = population.Population("répondants vivant en France", 2026, 3400).caption()
-    assert caption == "Population : répondants vivant en France, enquête 2026, n = 3 400 répondants."
+    caption = population.Population("respondents living in France", 2026, 3400).caption()
+    assert caption == "Population: respondents living in France, 2026 survey, n = 3,400 respondents."
 
 
 def test_population_caption_flags_small_groups():
@@ -83,15 +83,15 @@ def test_intervals_overlap():
 
 def test_style_formats():
     from so_app.style import pct, ratio
-    assert pct(0.123, 1) == "12,3 %" and pct(float("nan")) == "–"
-    assert ratio(2.517) == "2,5"
+    assert pct(0.123, 1) == "12.3%" and pct(float("nan")) == "–"
+    assert ratio(2.517) == "2.5"
 
 
 def test_org_size_groups_and_filter():
     df = pd.DataFrame({"OrgSize": ["Less than 20 employees", "10,000 or more employees", None],
                        "Group": ["a", "b", None]})
     groups = df["OrgSize"].map(population.ORG_SIZE_GROUPS)
-    assert groups.tolist()[:2] == ["Moins de 100 salariés", "1 000 salariés et plus"]
+    assert groups.tolist()[:2] == ["Fewer than 100 employees", "1,000 employees or more"]
     assert set(population.ORG_SIZE_GROUPS.values()) == set(population.ORG_SIZE_ORDER)
     assert len(population.filter_by_selections(df, {"Group": []})) == 3  # empty = everyone, unknown kept
     assert len(population.filter_by_selections(df, {"Group": ["a"]})) == 1

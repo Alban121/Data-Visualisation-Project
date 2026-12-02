@@ -8,8 +8,7 @@ No Streamlit here. Every figure follows the five gestures of the course:
 5. a source line under the figure: source, population and denominator.
 Shares resting on fewer than population.MIN_N respondents are drawn hatched and flagged (decision 0008).
 
-All text shown by this axis is in English (decision 0018). The data keep the shared French zone labels
-(population.FRANCE, population.WESTERN_EUROPE); they are translated only for display, with zone_label().
+All text is in English (decision 0019); zone and experience labels come from the shared base (population.py).
 """
 
 from __future__ import annotations
@@ -21,20 +20,10 @@ import pandas as pd
 from matplotlib.patches import Patch
 
 from so_app import llm, population
-from so_app.style import CONTEXT, CONTEXT_DARK, TEXT  # noqa: F401  (shared look, re-exported)
+from so_app.style import CONTEXT, CONTEXT_DARK, TEXT, pct, ratio  # noqa: F401  (shared look and format, re-exported)
 
 HIGHLIGHT = "#1F4E9E"  # the message: the highlighted vendor, or France
 SOURCE = "Source: Stack Overflow Developer Survey 2026, question on LLM model vendors."
-
-# English display labels of the shared (French) zone and experience labels.
-ZONE_LABELS = {population.FRANCE: "France", population.WESTERN_EUROPE: "Western Europe"}
-EXPERIENCE_LABELS = {
-    "0-2 ans": "0-2 years",
-    "3-5 ans": "3-5 years",
-    "6-10 ans": "6-10 years",
-    "11-20 ans": "11-20 years",
-    "21 ans et plus": "21 years or more",
-}
 
 plt.rcParams.update(
     {
@@ -49,38 +38,6 @@ plt.rcParams.update(
         "figure.dpi": 110,
     }
 )
-
-
-def pct(x: float, digits: int = 0) -> str:
-    """English percentage: 12%, 12.3%. Missing values give –."""
-    if pd.isna(x):
-        return "–"
-    return f"{x * 100:.{digits}f}%"
-
-
-def ratio(x: float, digits: int = 1) -> str:
-    """English ratio: 2.5. Missing values give –."""
-    if pd.isna(x):
-        return "–"
-    return f"{x:.{digits}f}"
-
-
-def zone_label(zone: str) -> str:
-    """English name of a zone of population.ZONES."""
-    return ZONE_LABELS.get(zone, zone)
-
-
-def experience_label(band: str) -> str:
-    """English name of an experience band of population.EXPERIENCE_LABELS."""
-    return EXPERIENCE_LABELS.get(band, band)
-
-
-def population_caption(who: str, n: int, year: int = 2026) -> str:
-    """English population line shown under every figure: who, which year, how many respondents."""
-    text = f"Population: {who}, {year} survey, n = {n:,} respondents"
-    if not population.is_reliable(n):
-        text += f" (fewer than {population.MIN_N} respondents: fragile figure)"
-    return text + "."
 
 
 def _title(ax: plt.Axes, text: str) -> None:
@@ -146,7 +103,7 @@ def fig_france_vs_europe(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> p
                             ecolor=TEXT, capsize=3, lw=1)
                 ax.text(high + 0.005, y, f"{pct(share, 1)}  (n = {n})", va="center", color=TEXT, fontsize=9)
             yticks.append(y)
-            ylabels.append(f"{label}\n{zone_label(zone)}" if zone == population.FRANCE else zone_label(zone))
+            ylabels.append(f"{label}\n{zone}" if zone == population.FRANCE else zone)
             y += 1
         y += 0.6
     ax.set_yticks(yticks, ylabels)
@@ -194,12 +151,12 @@ def fig_used_vs_wanted(df: pd.DataFrame, zone: str = population.FRANCE, top: int
     row = usage.set_index("vendor").reindex([highlight]).iloc[0]
     if pd.notna(row["used_share"]) and n_used and n_wanted:
         verb = "more" if row["wanted_share"] > row["used_share"] else "less"
-        title = (f"{zone_label(zone)}: {highlight} is {verb} wanted ({pct(row['wanted_share'])}) "
+        title = (f"{zone}: {highlight} is {verb} wanted ({pct(row['wanted_share'])}) "
                  f"than used ({pct(row['used_share'])})")
     else:
-        title = f"{zone_label(zone)}: model vendors used and wanted"
+        title = f"{zone}: model vendors used and wanted"
     _title(ax, title)
-    return _finish(fig, f"Population: respondents ({zone_label(zone)}) who answered the \"used\" question "
+    return _finish(fig, f"Population: respondents ({zone}) who answered the \"used\" question "
                         f"(n = {n_used}) and the \"wanted\" question (n = {n_wanted}). "
                         "Each share has its own denominator.")
 
@@ -239,12 +196,12 @@ def fig_loyalty(df: pd.DataFrame, zone: str = population.FRANCE, highlight: str 
     rows = keep.set_index("vendor")
     if highlight in rows.index and pd.notna(rows.loc[highlight, "retention"]):
         r = rows.loc[highlight]
-        title = (f"{zone_label(zone)}: {pct(r['retention'])} of {highlight} users want to keep it, "
+        title = (f"{zone}: {pct(r['retention'])} of {highlight} users want to keep it, "
                  f"and {pct(r['attraction'])} of the others want to try it")
     else:
-        title = f"{zone_label(zone)}: loyalty and attraction of model vendors"
+        title = f"{zone}: loyalty and attraction of model vendors"
     fig.suptitle(textwrap.fill(title, 80), x=0.01, ha="left", fontweight="bold", fontsize=12)
-    return _finish(fig, f"Population: respondents ({zone_label(zone)}) who answered both questions (used and "
+    return _finish(fig, f"Population: respondents ({zone}) who answered both questions (used and "
                         f"wanted). Hatched: fewer than {population.MIN_N} users (fragile figure).")
 
 
@@ -278,7 +235,7 @@ def fig_alongside_us(df: pd.DataFrame, vendor: str = llm.FRENCH_VENDOR) -> plt.F
                         color="white" if colour != CONTEXT else TEXT)
             left += share
         ax.text(1.01, i, f"n = {n}", va="center", fontsize=9, color=TEXT)
-    ax.set_yticks(range(len(population.ZONES)), [zone_label(z) for z in population.ZONES])
+    ax.set_yticks(range(len(population.ZONES)), list(population.ZONES))
     ax.invert_yaxis()
     ax.set_xlim(0, 1.12)
     ax.set_xticks([])

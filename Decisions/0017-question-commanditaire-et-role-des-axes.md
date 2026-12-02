@@ -1,7 +1,7 @@
 # 0017. Question du commanditaire précisée : solutions françaises, intérêt de la DINUM, rôle des axes 4 et 5
 
 - **Date** : 2026-12-01
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Auteur** : Alban121
 
 ## Contexte

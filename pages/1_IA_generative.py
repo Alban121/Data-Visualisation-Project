@@ -1,8 +1,7 @@
 """Axis 1: generative AI. Mistral AI compared with the American model vendors.
 
 This page only reads the filters, calls so_app.llm / so_app.llm_charts and shows the result.
-Everything it displays is in English (decision 0018); the data keep the shared French zone labels,
-translated for display by llm_charts.zone_label().
+Everything it displays is in English (decision 0019), with the shared labels of so_app.population.
 """
 
 from __future__ import annotations
@@ -11,8 +10,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from so_app import llm, llm_charts, population
-from so_app.llm_charts import pct, zone_label
+from so_app import llm, llm_charts, population, style
+from so_app.style import pct
 from so_app.population import FRANCE, WESTERN_EUROPE
 from ui import common
 
@@ -68,19 +67,19 @@ with st.sidebar:
                           key=f"axe1_vendor_{version}",
                           help="Every figure colours this vendor and compares it with the others.")
     zone = st.radio("Zone of the detailed views", population.ZONES, index=population.ZONES.index(saved["zone"]),
-                    key=f"axe1_zone_{version}", horizontal=True, format_func=zone_label,
+                    key=f"axe1_zone_{version}", horizontal=True,
                     help="For the market and loyalty views. The France / Europe comparison always shows both zones.")
     experience = st.multiselect("Professional experience", population.EXPERIENCE_LABELS,
                                 default=saved["experience"], key=f"axe1_experience_{version}",
-                                format_func=llm_charts.experience_label, placeholder="All experience levels")
+                                placeholder="All experience levels")
     st.button("Reset filters", on_click=reset_filters)
 
 st.session_state.axe1_filters = {"vendor": vendor, "zone": zone, "experience": experience}
 
 data = llm.filter_respondents(survey, experience)
-who_suffix = (f" (experience: {', '.join(llm_charts.experience_label(b) for b in experience)})"
+who_suffix = (f" (experience: {', '.join(experience)})"
               if experience else "")
-zone_name = zone_label(zone)
+zone_name = zone
 
 counts = data.groupby("Zone")[llm.USED].count().reindex(population.ZONES).fillna(0).astype(int)
 if counts.sum() == 0:
@@ -103,7 +102,7 @@ def show(fig: plt.Figure) -> None:
 
 def caption(who: str, n: int) -> None:
     """Population line under a figure: who, which year, how many respondents."""
-    st.caption(llm_charts.population_caption(who, n))
+    common.population_caption(population.Population(who, 2026, n))
 
 
 # ---------------------------------------------------------------------------
@@ -114,7 +113,7 @@ k = llm.key_figures(data, vendor)
 c1, c2, c3, c4 = st.columns(4)
 c1.metric(f"{vendor} used · France", pct(k["used_fr"], 1), help=f"n = {k['n_used_fr']} respondents")
 c2.metric(f"{vendor} used · Western Europe", pct(k["used_eo"], 1), help=f"n = {k['n_used_eo']} respondents")
-ratio = "–" if pd.isna(k["ratio_used"]) else f"× {llm_charts.ratio(k['ratio_used'])}"
+ratio = "–" if pd.isna(k["ratio_used"]) else f"× {style.ratio(k['ratio_used'])}"
 c3.metric("France / Europe ratio", ratio,
           help="Clear gap (the 95% intervals are apart)." if k["gap_is_clear"] else
                "No clear gap: the 95% intervals overlap.")
@@ -190,7 +189,7 @@ with tab_data:
     }
     for name, frame in tables.items():
         with st.expander(name.replace("_", " ").capitalize()):
-            shown = frame.assign(Zone=frame["Zone"].map(zone_label))
+            shown = frame
             st.dataframe(shown, hide_index=True, width="stretch")
             st.download_button("Download as CSV", shown.to_csv(index=False).encode("utf-8"),
                                file_name=f"axis1_{name}.csv", mime="text/csv", key=f"axe1_dl_{name}")

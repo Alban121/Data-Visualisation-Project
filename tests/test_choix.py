@@ -51,8 +51,8 @@ def test_add_profile_columns_flags_and_missing_answers():
     # OVHcloud is unknown (NaN) when the cloud question was not answered
     assert pd.isna(fr.loc[0, "Mistral Vibe"]) and fr.loc[0, "Mistral AI"]
     assert fr.loc[1, "OVHcloud"] and not fr.loc[1, "Scaleway"]
-    assert list(fr["IndustryGroup"].astype(object)[:3]) == ["Banque, finance, assurance", choix.OTHER_INDUSTRY,
-                                                            "Éditeur de logiciels"]
+    assert list(fr["IndustryGroup"].astype(object)[:3]) == ["Banking, finance, insurance", choix.OTHER_INDUSTRY,
+                                                            "Software publishers"]
 
 
 def test_share_by_zone_uses_respondents_who_answered():
@@ -66,30 +66,30 @@ def test_share_by_zone_uses_respondents_who_answered():
 
 def test_share_by_group_and_solutions():
     df = make_survey()
-    roles = choix.share_by_group(df, "Rôle dans le choix des outils")
+    roles = choix.share_by_group(df, "Role in choosing tools")
     fr = roles[roles["Zone"] == FRANCE].set_index("group")
     assert fr.loc[choix.DECIDES, "share"] == 1.0
     assert fr.loc[choix.NO_ROLE, "share"] == 0.0
-    sol = choix.solutions_by_group(df[df["Zone"] == FRANCE], "Taille de l'organisation")
+    sol = choix.solutions_by_group(df[df["Zone"] == FRANCE], "Organisation size")
     ovh = sol[(sol["solution"] == "OVHcloud")].set_index("group")
-    assert ovh.loc["1 000 salariés et plus", "share"] == 1.0
-    assert ovh.loc["1 000 salariés et plus", "n_answered"] == 1
+    assert ovh.loc["1,000 employees or more", "share"] == 1.0
+    assert ovh.loc["1,000 employees or more", "n_answered"] == 1
 
 
 def test_deciders_vs_others():
     check = choix.deciders_vs_others(make_survey()[lambda d: d["Zone"] == FRANCE]).set_index("OrgSizeGroup")
-    assert check.loc["Moins de 100 salariés", "n_deciders"] == 1
-    assert check.loc["Moins de 100 salariés", "share_deciders"] == 1.0
-    assert check.loc["1 000 salariés et plus", "n_others"] == 1
+    assert check.loc["Fewer than 100 employees", "n_deciders"] == 1
+    assert check.loc["Fewer than 100 employees", "share_deciders"] == 1.0
+    assert check.loc["1,000 employees or more", "n_others"] == 1
 
 
 def test_figures_build_and_titles_do_not_overclaim():
     df = make_survey()
-    roles = choix.share_by_group(df, "Rôle dans le choix des outils")
+    roles = choix.share_by_group(df, "Role in choosing tools")
     # every group is under 30 respondents: the title must not claim a gap
-    assert "trop peu" in choix_charts.group_title(roles, choix.ANY_FRENCH)
-    fig = choix_charts.fig_share_by_group(roles, "Rôle dans le choix des outils", choix.ANY_FRENCH)
+    assert "too few" in choix_charts.group_title(roles, choix.ANY_FRENCH)
+    fig = choix_charts.fig_share_by_group(roles, "Role in choosing tools", choix.ANY_FRENCH)
     assert fig.axes
-    sol = choix.solutions_by_group(df[df["Zone"] == FRANCE], "Secteur")
-    fig2 = choix_charts.fig_solutions_by_group(sol, "Secteur", FRANCE)
+    sol = choix.solutions_by_group(df[df["Zone"] == FRANCE], "Sector")
+    fig2 = choix_charts.fig_solutions_by_group(sol, "Sector", FRANCE)
     assert len(fig2.axes) == len(choix.SOLUTIONS)

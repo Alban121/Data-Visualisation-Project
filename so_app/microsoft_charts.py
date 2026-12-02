@@ -8,6 +8,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter
 
 from so_app.population import is_reliable
+from so_app.style import pct
 
 COLORS = ("#156073", "#65717D")
 
@@ -30,7 +31,7 @@ def share_bars(table: pd.DataFrame, group: str) -> Figure:
             hatch="///" if not is_reliable(n) else None,
             edgecolor="#263747", linewidth=0.4,
         )
-        labels = [f"{share:.1%}".replace(".", ",") for share in rows["share"]]
+        labels = [pct(share, 1) for share in rows["share"]]
         axis.bar_label(bars, labels=labels, padding=4, color="#263747", fontsize=9)
 
     axis.set_yticks(range(len(options)), options)
@@ -38,7 +39,7 @@ def share_bars(table: pd.DataFrame, group: str) -> Figure:
     axis.set_xlim(0, 1.12)
     axis.set_xticks([0, 0.25, 0.5, 0.75, 1])
     axis.xaxis.set_major_formatter(PercentFormatter(1))
-    axis.set_xlabel("Part des répondants à la question")
+    axis.set_xlabel("Share of respondents to the question")
     axis.xaxis.grid(alpha=0.2)
     axis.set_axisbelow(True)
     axis.spines[["top", "right", "left", "bottom"]].set_visible(False)

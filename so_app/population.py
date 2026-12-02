@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 FRANCE = "France"
-WESTERN_EUROPE = "Europe de l'Ouest"
+WESTERN_EUROPE = "Western Europe"
 
 # Exact labels of the `Country` column (decision 0004). France is excluded from Western Europe.
 WESTERN_EUROPE_COUNTRIES = (
@@ -31,33 +31,33 @@ WESTERN_EUROPE_COUNTRIES = (
 ZONES = (FRANCE, WESTERN_EUROPE)
 
 # Minimum number of respondents behind a share before the app shows it as reliable.
-# Proposed in decision 0008 (remark R3); not yet accepted by the group.
 MIN_N = 30
 
 VOLUNTEER_NOTE = (
-    "Les répondants sont des volontaires d'une enquête en ligne (Stack Overflow Developer Survey). "
-    "Chaque part est une part des répondants, pas de l'ensemble des développeurs."
+    "Respondents are volunteers of an online survey (Stack Overflow Developer Survey). "
+    "Every share is a share of respondents, not of all developers."
 )
 
 # Organisation size in four groups, the same for every axis (OrgSize has 8 published answers).
 ORG_SIZE_GROUPS = {
-    "Just me - I am a freelancer, sole proprietor, etc.": "Seul (indépendant)",
-    "Less than 20 employees": "Moins de 100 salariés",
-    "20 to 99 employees": "Moins de 100 salariés",
-    "100 to 499 employees": "100 à 999 salariés",
-    "500 to 999 employees": "100 à 999 salariés",
-    "1,000 to 4,999 employees": "1 000 salariés et plus",
-    "5,000 to 9,999 employees": "1 000 salariés et plus",
-    "10,000 or more employees": "1 000 salariés et plus",
+    "Just me - I am a freelancer, sole proprietor, etc.": "Freelancer (just me)",
+    "Less than 20 employees": "Fewer than 100 employees",
+    "20 to 99 employees": "Fewer than 100 employees",
+    "100 to 499 employees": "100 to 999 employees",
+    "500 to 999 employees": "100 to 999 employees",
+    "1,000 to 4,999 employees": "1,000 employees or more",
+    "5,000 to 9,999 employees": "1,000 employees or more",
+    "10,000 or more employees": "1,000 employees or more",
 }
-ORG_SIZE_ORDER = ["Seul (indépendant)", "Moins de 100 salariés", "100 à 999 salariés", "1 000 salariés et plus"]
+ORG_SIZE_ORDER = ["Freelancer (just me)", "Fewer than 100 employees", "100 to 999 employees",
+                  "1,000 employees or more"]
 
 EXPERIENCE_BINS = [-0.1, 2, 5, 10, 20, float("inf")]
-EXPERIENCE_LABELS = ["0-2 ans", "3-5 ans", "6-10 ans", "11-20 ans", "21 ans et plus"]
+EXPERIENCE_LABELS = ["0-2 years", "3-5 years", "6-10 years", "11-20 years", "21 years or more"]
 
 
 def add_zone(df: pd.DataFrame) -> pd.DataFrame:
-    """Return a copy of df with a `Zone` column: France, Europe de l'Ouest, or NaN (other countries)."""
+    """Return a copy of df with a `Zone` column: France, Western Europe, or NaN (other countries)."""
     out = df.copy()
     zone = pd.Series(pd.NA, index=out.index, dtype="object")
     zone[out["Country"] == "France"] = FRANCE
@@ -107,8 +107,7 @@ class Population:
     n: int
 
     def caption(self) -> str:
-        n_text = f"{self.n:,}".replace(",", " ")  # French thousands separator: 3 400
-        text = f"Population : {self.who}, enquête {self.year}, n = {n_text} répondants"
+        text = f"Population: {self.who}, {self.year} survey, n = {self.n:,} respondents"
         if not is_reliable(self.n):
-            text += f" (moins de {MIN_N} répondants : chiffre fragile)"
+            text += f" (fewer than {MIN_N} respondents: fragile figure)"
         return text + "."

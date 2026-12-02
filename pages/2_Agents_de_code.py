@@ -14,18 +14,18 @@ from so_app.agents_charts import pct
 from so_app.population import FRANCE, WESTERN_EUROPE
 from ui import common
 
-st.set_page_config(page_title="Axe 2 · Agents de code", page_icon="🤖", layout="wide")
+st.set_page_config(page_title="Axis 2 · Coding agents", page_icon="🤖", layout="wide")
 
 # Title = the message of the brief (as in the course's Olist app); population right under it.
-st.title("Mistral Vibe : 2,9 fois plus utilisé en France, mais en complément des agents américains")
+st.title("Mistral Vibe: used 2.9 times more in France, but alongside American agents")
 st.caption(
-    "Stack Overflow Developer Survey 2026 · répondants de France et d'Europe de l'Ouest ayant répondu à la question "
-    "sur les agents de code · volontaires d'une enquête en ligne"
+    "Stack Overflow Developer Survey 2026 · respondents in France and Western Europe who answered the coding "
+    "agents question · volunteers of an online survey"
 )
 st.markdown(
-    "**Question pour la DINUM :** les développeurs en France ont-ils une place pour un agent de code français, "
-    "et chez qui pousser ? Mistral Vibe est comparé aux agents américains (Claude Code, GitHub Copilot, Cursor, "
-    "OpenAI Codex…). Les chiffres ci-dessous suivent les filtres de gauche."
+    "**Question for the DINUM:** do developers in France have room for a French coding agent, and with whom "
+    "should it push? Mistral Vibe is compared with American agents (Claude Code, GitHub Copilot, Cursor, "
+    "OpenAI Codex…). The figures below follow the filters on the left."
 )
 common.volunteer_note()
 
@@ -63,28 +63,28 @@ def reset_filters() -> None:
 saved = st.session_state.axe2_filters
 version = st.session_state.axe2_filters_version
 with st.sidebar:
-    st.header("Filtres de l'axe 2")
-    agent = st.selectbox("Agent mis en avant", all_agents, index=all_agents.index(saved["agent"]),
+    st.header("Axis 2 filters")
+    agent = st.selectbox("Highlighted agent", all_agents, index=all_agents.index(saved["agent"]),
                          key=f"axe2_agent_{version}",
-                         help="Toutes les figures colorent cet agent et le comparent aux autres.")
-    zone = st.radio("Zone des vues détaillées", population.ZONES, index=population.ZONES.index(saved["zone"]),
+                         help="Every figure colours this agent and compares it with the others.")
+    zone = st.radio("Zone of the detailed views", population.ZONES, index=population.ZONES.index(saved["zone"]),
                     key=f"axe2_zone_{version}", horizontal=True,
-                    help="Pour le marché, la fidélité et les utilisateurs. La comparaison France / Europe "
-                         "montre toujours les deux zones.")
+                    help="For the market, loyalty and users views. The France / Europe comparison "
+                         "always shows both zones.")
     st.divider()
-    st.caption("Restreindre les répondants (vide = tout le monde) :")
-    experience = st.multiselect("Expérience professionnelle", population.EXPERIENCE_LABELS,
+    st.caption("Restrict the respondents (empty = everyone):")
+    experience = st.multiselect("Professional experience", population.EXPERIENCE_LABELS,
                                 default=saved["experience"], key=f"axe2_experience_{version}",
-                                placeholder="Toutes les expériences")
-    roles = st.multiselect("Métier", sorted(survey["RoleGroup"].dropna().unique()), default=saved["roles"],
-                           key=f"axe2_roles_{version}", placeholder="Tous les métiers",
-                           help="Les 5 métiers les plus fréquents ; les autres sont regroupés dans « Autres métiers ».")
-    employment = st.multiselect("Situation", sorted(survey["EmploymentGroup"].dropna().unique()),
+                                placeholder="All experience levels")
+    roles = st.multiselect("Role", sorted(survey["RoleGroup"].dropna().unique()), default=saved["roles"],
+                           key=f"axe2_roles_{version}", placeholder="All roles",
+                           help="The 5 most frequent roles; the others are grouped in \"Other roles\".")
+    employment = st.multiselect("Employment status", sorted(survey["EmploymentGroup"].dropna().unique()),
                                 default=saved["employment"], key=f"axe2_employment_{version}",
-                                placeholder="Toutes les situations")
-    org_sizes = st.multiselect("Taille de l'organisation", agents.ORG_SIZE_ORDER, default=saved["org_sizes"],
-                               key=f"axe2_org_sizes_{version}", placeholder="Toutes les tailles")
-    st.button("Réinitialiser les filtres", on_click=reset_filters)
+                                placeholder="All statuses")
+    org_sizes = st.multiselect("Organisation size", agents.ORG_SIZE_ORDER, default=saved["org_sizes"],
+                               key=f"axe2_org_sizes_{version}", placeholder="All sizes")
+    st.button("Reset filters", on_click=reset_filters)
 
 st.session_state.axe2_filters = {"agent": agent, "zone": zone, "experience": experience, "roles": roles,
                                  "employment": employment, "org_sizes": org_sizes}
@@ -96,15 +96,15 @@ who_suffix = f" ({filter_text})" if filter_text else ""
 
 counts = data.groupby("Zone")[agents.USED].count().reindex(population.ZONES).fillna(0).astype(int)
 if counts.sum() == 0:
-    st.warning("Aucun répondant ne correspond à ces filtres. Retire un filtre pour continuer.")
+    st.warning("No respondent matches these filters. Remove a filter to continue.")
     st.stop()
 
 st.markdown(
-    f"**Répondants retenus{who_suffix}** ayant répondu à la question sur les agents de code utilisés : "
-    f"France n = {counts[FRANCE]}, Europe de l'Ouest n = {counts[WESTERN_EUROPE]} (enquête 2026)."
+    f"**Respondents kept{who_suffix}** who answered the question on coding agents used: "
+    f"France n = {counts[FRANCE]:,}, Western Europe n = {counts[WESTERN_EUROPE]:,} (2026 survey)."
 )
 if filter_text and counts[FRANCE] < population.MIN_N:
-    st.warning(f"Moins de {population.MIN_N} répondants en France avec ces filtres : les chiffres sont fragiles.")
+    st.warning(f"Fewer than {population.MIN_N} respondents in France with these filters: the figures are fragile.")
 
 
 def show(fig: plt.Figure) -> None:
@@ -119,19 +119,22 @@ def show(fig: plt.Figure) -> None:
 
 k = agents.key_figures(data, agent)
 c1, c2, c3, c4 = st.columns(4)
-c1.metric(f"{agent} utilisé · France", pct(k["used_fr"], 1), help=f"n = {k['n_used_fr']} répondants")
-c2.metric(f"{agent} utilisé · Europe de l'Ouest", pct(k["used_eo"], 1), help=f"n = {k['n_used_eo']} répondants")
-ratio = "–" if pd.isna(k["ratio_used"]) else f"× {k['ratio_used']:.1f}".replace(".", ",")
-c3.metric("Rapport France / Europe", ratio)
-c4.metric(f"Veulent garder {agent} · France", pct(k["retention_fr"]),
-          help=f"parmi ses {k['n_users_fr']} utilisateurs qui ont dit ce qu'ils voulaient pour la suite")
+c1.metric(f"{agent} used · France", pct(k["used_fr"], 1))
+c1.caption(f"2026 · n = {k['n_used_fr']:,} respondents in France")
+c2.metric(f"{agent} used · Western Europe", pct(k["used_eo"], 1))
+c2.caption(f"2026 · n = {k['n_used_eo']:,} respondents in Western Europe")
+ratio = "–" if pd.isna(k["ratio_used"]) else f"× {k['ratio_used']:.1f}"
+c3.metric("France / Western Europe ratio", ratio)
+c3.caption("share used in France ÷ share used in Western Europe")
+c4.metric(f"Want to keep {agent} · France", pct(k["retention_fr"]))
+c4.caption(f"among its {k['n_users_fr']:,} users in France who said what they want next")
 
 # ---------------------------------------------------------------------------
 # Views
 # ---------------------------------------------------------------------------
 
 zone_is_empty = counts[zone] == 0
-EMPTY_ZONE = f"Aucun répondant en {zone} avec ces filtres : choisis l'autre zone ou retire un filtre."
+EMPTY_ZONE = f"No respondent in {zone} with these filters: choose the other zone or remove a filter."
 
 
 def show_for_zone(make_figure) -> None:
@@ -142,102 +145,101 @@ def show_for_zone(make_figure) -> None:
         show(make_figure())
 
 tab_gap, tab_market, tab_loyalty, tab_users, tab_data = st.tabs(
-    ["France ou Europe ?", "Le marché", "La fidélité", "Les utilisateurs", "Données et méthode"]
+    ["France or Europe?", "The market", "Loyalty", "The users", "Data and method"]
 )
 
 with tab_gap:
-    st.subheader("Une spécificité française")
+    st.subheader("A French specificity")
     show(agents_charts.fig_france_vs_europe(data, agent))
     common.population_caption(population.Population(
-        f"répondants de France et d'Europe de l'Ouest ayant répondu à la question sur les agents de code{who_suffix}",
+        f"respondents in France and Western Europe who answered the coding agents question{who_suffix}",
         2026, int(counts.sum())))
     st.markdown(
-        "**Ce qu'on observe.** La part de répondants qui ont utilisé l'agent, puis celle qui veulent l'utiliser "
-        "dans les 6 prochains mois, en France et chez ses voisins. Les traits donnent l'intervalle de confiance "
-        "à 95 % : quand ils ne se chevauchent pas, l'écart n'est pas dû au hasard de l'échantillon."
+        "**What we see.** The share of respondents who used the agent, then the share who want to use it in the "
+        "next 6 months, in France and in its neighbours. The lines give the 95% confidence interval: when they do "
+        "not overlap, the gap is not due to sampling chance."
     )
 
 with tab_market:
-    st.subheader("Utilisé l'an dernier, voulu pour la suite")
+    st.subheader("Used in the past year, wanted for what comes next")
     show_for_zone(lambda: agents_charts.fig_used_vs_wanted(data, zone=zone, highlight=agent))
     common.population_caption(population.Population(
-        f"répondants ({zone}) ayant répondu aux questions sur les agents de code{who_suffix}", 2026,
+        f"respondents ({zone}) who answered the coding agents questions{who_suffix}", 2026,
         int(counts[zone])))
     st.markdown(
-        "**Comment lire.** Le rond vide est la part d'utilisateurs l'an dernier, le rond plein la part qui veulent "
-        "l'utiliser dans les 6 prochains mois. Une flèche vers la droite : l'agent attire plus qu'il n'est utilisé. "
-        "Vers la gauche : il est utilisé mais beaucoup veulent s'en passer."
+        "**How to read.** The hollow dot is the share of users in the past year, the full dot the share who want "
+        "to use it in the next 6 months. An arrow to the right: the agent attracts more than it is used. To the "
+        "left: it is used, but many want to stop."
     )
 
 with tab_loyalty:
-    st.subheader("Qui veut garder son agent ?")
+    st.subheader("Who wants to keep their agent?")
     show_for_zone(lambda: agents_charts.fig_retention(data, zone=zone, highlight=agent))
     retention = agents.retention(data)
     n_users = int(retention.loc[(retention["Zone"] == zone) & (retention["agent"] == agent), "n_users"].sum())
     common.population_caption(population.Population(
-        f"utilisateurs de {agent} ({zone}) ayant dit quels agents ils veulent utiliser ensuite{who_suffix}",
+        f"{agent} users ({zone}) who said which agents they want to use next{who_suffix}",
         2026, n_users))
     st.markdown(
-        "**Définition.** Parmi les répondants qui ont utilisé un agent l'an dernier **et** répondu à la question "
-        "« lesquels voulez-vous utiliser dans les 6 prochains mois ? », la part qui cite à nouveau cet agent. "
-        "C'est l'indicateur « Admired » de Stack Overflow, rapporté aux utilisateurs."
+        "**Definition.** Among respondents who used an agent in the past year **and** answered the question "
+        "\"which ones do you want to use in the next 6 months?\", the share who cite this agent again. "
+        "It is Stack Overflow's \"Admired\" indicator, divided by the users."
     )
 
 with tab_users:
-    st.subheader(f"Qui sont les utilisateurs de {agent} ?")
+    st.subheader(f"Who are the {agent} users?")
     show_for_zone(lambda: agents_charts.fig_agents_per_user(data, zone=zone, agent=agent))
     table, info = agents.companions(data, agent=agent, zone=zone)
     common.population_caption(population.Population(
-        f"répondants ({zone}) ayant déclaré au moins un agent de code utilisé{who_suffix}", 2026, int(counts[zone])))
+        f"respondents ({zone}) who reported at least one coding agent used{who_suffix}", 2026, int(counts[zone])))
     if info["n_users"]:
         st.markdown(
-            f"**Utilisé seul ou en complément ?** Sur {info['n_users']} utilisateurs de {agent} ({zone}), "
-            f"{info['n_alone']} seulement ({pct(info['share_alone'])}) n'utilisent aucun autre agent. "
-            "Les autres agents qu'ils utilisent aussi :"
+            f"**Used alone or alongside others?** Of {info['n_users']:,} {agent} users ({zone}), only "
+            f"{info['n_alone']:,} ({pct(info['share_alone'])}) use no other agent. "
+            "The other agents they also use:"
         )
         top = table.head(6).assign(share=lambda t: t["share"].map(pct))
-        st.dataframe(top.rename(columns={"agent": "Agent aussi utilisé", "share": "Part des utilisateurs",
+        st.dataframe(top.rename(columns={"agent": "Agent also used", "share": "Share of users",
                                          "n_users": "n"}), hide_index=True, width="stretch")
 
     st.divider()
-    segment = st.selectbox("Comparer France et Europe de l'Ouest selon", list(agents.SEGMENTS),
+    segment = st.selectbox("Compare France and Western Europe by", list(agents.SEGMENTS),
                            format_func=agents.SEGMENTS.get, key="axe2_segment")
     show(agents_charts.fig_share_by_segment(data, segment=segment, agent=agent))
     st.markdown(
-        "**Pourquoi cette vue.** Si l'écart France / Europe venait seulement d'une différence de profils (plus "
-        "d'architectes, plus d'indépendants en France…), il disparaîtrait à l'intérieur de chaque groupe "
-        "(paradoxe de Simpson). Un écart qui se retrouve dans chaque groupe est un **pattern**, pas un hasard de "
-        "composition."
+        "**Why this view.** If the France / Europe gap only came from a difference in profiles (more architects, "
+        "more freelancers in France…), it would disappear inside each group (Simpson's paradox). A gap found in "
+        "every group is a **pattern**, not an accident of composition."
     )
 
 with tab_data:
-    st.subheader("Les tableaux derrière les figures")
-    st.caption("Chaque tableau donne les effectifs et le dénominateur. Téléchargeables en CSV.")
+    st.subheader("The tables behind the figures")
+    st.caption("Each table gives the counts and the denominator. Downloadable as CSV.")
     tables = {
-        "usage_et_envie": agents.usage_and_intent(data),
-        "fidelite": agents.retention(data),
-        f"profils_{segment}": agents.share_by_segment(data, segment, agent=agent),
-        "adoption_agents_de_code": agents.coding_agent_adoption(data).reset_index(),
+        "usage_and_intent": agents.usage_and_intent(data),
+        "retention": agents.retention(data),
+        f"profiles_{segment}": agents.share_by_segment(data, segment, agent=agent),
+        "coding_agent_adoption": agents.coding_agent_adoption(data).reset_index(),
     }
     for name, frame in tables.items():
         with st.expander(name.replace("_", " ").capitalize()):
             st.dataframe(frame, hide_index=True, width="stretch")
-            st.download_button("Télécharger en CSV", frame.to_csv(index=False).encode("utf-8"),
+            st.download_button("Download as CSV", frame.to_csv(index=False).encode("utf-8"),
                                file_name=f"axe2_{name}.csv", mime="text/csv", key=f"axe2_dl_{name}")
 
-    st.subheader("Méthode et limites")
+    st.subheader("Method and limits")
     st.markdown(
         f"""
-- **Questions utilisées** (enquête 2026) : `{agents.USED}` (agents utilisés l'an dernier),
-  `{agents.WANTED}` (voulus dans les 6 prochains mois), `{agents.AI_SELECT}` (usage d'outils d'IA au travail).
-- **Dénominateur** : pour chaque part, les répondants de la zone qui ont répondu à **cette** question. Il change
-  d'une question à l'autre et il est toujours affiché.
-- **Seuil** : sous {population.MIN_N} répondants, un chiffre est hachuré ou signalé comme fragile (décision 0008).
-- **Pas de comparaison avec 2025** : la question sur les agents de code n'existait pas sous cette forme en 2025.
-  L'enquête 2025 demandait les « agents prêts à l'emploi » (`AIAgentExternal`) seulement à ceux qui disaient
-  utiliser des agents d'IA, avec une liste qui mélange agents et outils de chat (ChatGPT, Gemini) et sans
-  Mistral Vibe. La population et les choix ne sont pas les mêmes : la comparaison serait trompeuse.
-- **Observation, pas cause** : l'enquête montre qui utilise quoi, pas pourquoi (prix, langue, souveraineté,
-  consigne de l'employeur). Les répondants sont des volontaires.
+- **Questions used** (2026 survey): `{agents.USED}` (agents used in the past year),
+  `{agents.WANTED}` (wanted for the next 6 months), `{agents.AI_SELECT}` (use of AI tools at work).
+- **Denominator**: for each share, respondents of the zone who answered **that** question. It changes from one
+  question to another and is always shown.
+- **Threshold**: below {population.MIN_N} respondents, a figure is hatched or flagged as fragile (decision 0008).
+- **No comparison with 2025**: the coding agents question did not exist in this form in 2025. The 2025 survey
+  asked about "out-of-the-box agents" (`AIAgentExternal`) only to those who said they use AI agents, with a list
+  that mixes agents and chat tools (ChatGPT, Gemini) and without Mistral Vibe. The population and the options
+  differ: the comparison would be misleading.
+- **Observation, not cause**: the survey shows who uses what, not why (price, language, sovereignty, employer's
+  instructions). Respondents are volunteers.
 """
     )

@@ -52,14 +52,14 @@ def test_profile_columns(survey):
     assert pd.isna(fr.loc[4, "Reason"])
     # Only "I don't use AI tools" -> not a user; a tool selected, even with "I don't use", -> user.
     assert list(fr["UsesAI"]) == [True, False, True, True, True]
-    assert list(fr["AgeGroup"].astype(object).fillna("?")) == ["25-34 ans", "35-44 ans", "Moins de 25 ans", "?",
-                                                                 "25-34 ans"]
-    assert list(fr["EmploymentGroup"]) == ["Salarié", "Salarié", "Étudiant", "Autre", "Salarié"]
-    assert list(fr["RoleGroup"]) == ["Développeur full-stack", "Data et IA", "Étudiant, recherche, enseignement",
-                                     "Autre développeur", "Développeur back-end"]
+    assert list(fr["AgeGroup"].astype(object).fillna("?")) == ["25-34", "35-44", "Under 25", "?",
+                                                                 "25-34"]
+    assert list(fr["EmploymentGroup"]) == ["Employed", "Employed", "Student", "Other", "Employed"]
+    assert list(fr["RoleGroup"]) == ["Full-stack developer", "Data and AI", "Student, research, teaching",
+                                     "Other developer", "Back-end developer"]
     assert pd.isna(fr.loc[3, "OrgSizeGroup"])  # "I don't know"
     # 61 USD is outside the plausible range and gets no salary group.
-    assert list(fr["CompBand"].astype(object).fillna("?")) == ["40 à 60 k$", "60 à 90 k$", "?", "?", "?"]
+    assert list(fr["CompBand"].astype(object).fillna("?")) == ["$40k to $60k", "$60k to $90k", "?", "?", "?"]
 
 
 def test_unknown_answer_of_avoid_question_is_not_counted(survey):
@@ -75,9 +75,9 @@ def test_reason_shares_add_up_to_one_and_list_every_reason(survey):
         assert len(part) == len(reticences.REASONS)
         assert part["share"].sum() == pytest.approx(1.0)
     fr = shares[shares["Zone"] == FRANCE].set_index("reason")
-    assert fr.loc["Raisons morales ou éthiques", "share"] == pytest.approx(0.5)
-    assert fr.loc["Raisons morales ou éthiques", "n_reason"] == 2
-    assert fr.loc["Autre raison", "share"] == 0
+    assert fr.loc["Moral or ethical reasons", "share"] == pytest.approx(0.5)
+    assert fr.loc["Moral or ethical reasons", "n_reason"] == 2
+    assert fr.loc["Other reason", "share"] == 0
     assert not fr["reliable"].any()  # 4 respondents < MIN_N
 
 
@@ -104,9 +104,9 @@ def test_gap_is_clear():
 def test_ai_use_by_reason(survey):
     fr = survey[survey["Zone"] == FRANCE]
     table = reticences.ai_use_by_reason(fr).set_index("reason")
-    ethics = table.loc["Raisons morales ou éthiques"]
+    ethics = table.loc["Moral or ethical reasons"]
     assert (ethics["n_answered"], ethics["n_using"], ethics["share_using"]) == (2, 1, 0.5)
-    assert "Confidentialité ou sécurité" not in table.index  # nobody chose it
+    assert "Privacy or security" not in table.index  # nobody chose it
 
 
 def test_respondents_without_ai_select_are_left_out_of_usage(survey):
@@ -117,21 +117,21 @@ def test_respondents_without_ai_select_are_left_out_of_usage(survey):
 
 def test_filter_respondents(survey):
     assert len(reticences.filter_respondents(survey, {"AgeGroup": []})) == len(survey)
-    kept = reticences.filter_respondents(survey, {"AgeGroup": ["25-34 ans"], "EmploymentGroup": ["Salarié"]})
+    kept = reticences.filter_respondents(survey, {"AgeGroup": ["25-34"], "EmploymentGroup": ["Employed"]})
     assert set(kept["Country"]) == {"France", "Germany"}
 
 
 def test_reason_share_by_profile(survey):
     fr = survey[survey["Zone"] == FRANCE]
-    table = reticences.reason_share_by_profile(fr, "Statut d'emploi", "Raisons morales ou éthiques")
-    assert list(table["group"]) == ["Salarié", "Étudiant", "Autre"]  # display order, empty group dropped
+    table = reticences.reason_share_by_profile(fr, "Employment status", "Moral or ethical reasons")
+    assert list(table["group"]) == ["Employed", "Student", "Other"]  # display order, empty group dropped
     assert list(table["share"]) == [0.5, 1.0, 0.0]
     assert list(table["n_answered"]) == [2, 1, 1]
 
 
 def test_top_avoiding_reason_ignores_not_avoiding(survey):
     shares = reticences.reason_shares(survey)
-    assert reticences.top_avoiding_reason(shares, FRANCE)["reason"] == "Raisons morales ou éthiques"
+    assert reticences.top_avoiding_reason(shares, FRANCE)["reason"] == "Moral or ethical reasons"
 
 
 def test_titles_follow_the_data():
@@ -140,10 +140,10 @@ def test_titles_follow_the_data():
         low, high = reticences.wilson_interval(k, 1000)
         rows.append({"Zone": zone, "reason": reticences.NOT_AVOIDING_LABEL, "share": k / 1000,
                      "ci_low": low, "ci_high": high})
-    assert reticences_charts.reasons_title(pd.DataFrame(rows)).startswith("En France, seuls 24\u202f%")  # shared format: narrow no-break space
+    assert reticences_charts.reasons_title(pd.DataFrame(rows)).startswith("In France, only 24%")  # shared English format
     for row in rows:
         row["ci_low"], row["ci_high"] = 0.0, 1.0
-    assert reticences_charts.reasons_title(pd.DataFrame(rows)).startswith("Pas d'écart net")
+    assert reticences_charts.reasons_title(pd.DataFrame(rows)).startswith("No clear gap")
 
 
 def test_figures_build(survey):
@@ -153,7 +153,7 @@ def test_figures_build(survey):
         reticences_charts.fig_reasons_by_zone(shares),
         reticences_charts.fig_ai_use_by_reason(reticences.ai_use_by_reason(fr), FRANCE),
         reticences_charts.fig_reason_by_profile(
-            reticences.reason_share_by_profile(fr, "Âge", reticences.NOT_AVOIDING_LABEL),
-            reticences.NOT_AVOIDING_LABEL, "Âge", FRANCE),
+            reticences.reason_share_by_profile(fr, "Age", reticences.NOT_AVOIDING_LABEL),
+            reticences.NOT_AVOIDING_LABEL, "Age", FRANCE),
     ]
     assert all(len(fig.axes) == 1 for fig in figs)

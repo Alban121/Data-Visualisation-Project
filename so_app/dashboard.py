@@ -45,8 +45,8 @@ class Solution:
 
 # Same columns and same American lists as the axes (axis 1: llm.US_VENDORS, axis 3: cloud.US_HYPERSCALERS).
 SOLUTIONS = (
-    Solution("Mistral AI", "Modèles d'IA", "LLMHaveWorkedWith", llm.US_VENDORS, 1),
-    Solution("Mistral Vibe", "Agents de code", "AICodeAgentHaveWorkedWith", US_CODING_AGENTS, 2),
+    Solution("Mistral AI", "AI models", "LLMHaveWorkedWith", llm.US_VENDORS, 1),
+    Solution("Mistral Vibe", "Coding agents", "AICodeAgentHaveWorkedWith", US_CODING_AGENTS, 2),
     Solution("OVHcloud", "Cloud", "CloudPlatHaveWorkedWith", cloud.US_HYPERSCALERS, 3),
     Solution("Scaleway", "Cloud", "CloudPlatHaveWorkedWith", cloud.US_HYPERSCALERS, 3),
 )
@@ -62,19 +62,18 @@ class Axis:
 
 # One line per axis for the navigation block. The finding is the message stated on the axis page.
 AXES = (
-    Axis(1, "IA générative", "Mistral AI : 2,5 fois plus utilisé en France, mais presque toujours avec un modèle "
-         "américain.", "pages/1_IA_generative.py"),
-    Axis(2, "Agents de code", "Mistral Vibe : 2,9 fois plus utilisé en France, mais en complément des agents "
-         "américains.", "pages/2_Agents_de_code.py"),
-    Axis(3, "Cloud", "OVHcloud et Scaleway face à AWS, Azure et Google Cloud : adoption, co-usage et intérêt pour "
-         "la suite.", "pages/3_Cloud_FR_vs_US.py"),
-    Axis(4, "Microsoft et logiciels libres", "En France, SQL Server est moins cité et PostgreSQL davantage.",
+    Axis(1, "Generative AI", "Mistral AI: used 2.5 times more in France, but almost always alongside an American "
+         "model.", "pages/1_IA_generative.py"),
+    Axis(2, "Coding agents", "Mistral Vibe: used 2.9 times more in France, but alongside American agents.",
+         "pages/2_Agents_de_code.py"),
+    Axis(3, "Cloud", "OVHcloud and Scaleway against AWS, Azure and Google Cloud: adoption, co-use and interest "
+         "for next year.", "pages/3_Cloud_FR_vs_US.py"),
+    Axis(4, "Microsoft and open source", "In France, SQL Server is cited less and PostgreSQL more.",
          "pages/4_Microsoft_et_logiciels_libres.py"),
-    Axis(5, "Réticences envers l'IA", "En France, on évite davantage l'IA, mais la plupart de ceux qui s'en méfient "
-         "l'utilisent quand même.", "pages/5_Reticences_IA.py"),
-    Axis(6, "Qui choisit les solutions françaises ?", "L'avance française se retrouve dans tous les profils, et elle "
-         "est la plus forte chez ceux qui décident des achats d'outils.",
-         "pages/6_Qui_choisit_les_solutions_francaises.py"),
+    Axis(5, "Reluctance towards AI", "In France, more respondents avoid AI, but most of those wary of it still "
+         "use it.", "pages/5_Reticences_IA.py"),
+    Axis(6, "Who chooses French solutions?", "The French lead holds in every profile, and it is strongest among "
+         "those who decide on tool purchases.", "pages/6_Qui_choisit_les_solutions_francaises.py"),
 )
 
 
@@ -123,10 +122,10 @@ def message(df: pd.DataFrame) -> str:
     together = alongside_us(df).set_index("solution")
     mistral, ovh = gap.loc["Mistral AI"], gap.loc["OVHcloud"]
     most = (together["share_with_us"] > 0.5).all()
-    tail = ("le plus souvent en complément des solutions américaines" if most
-            else "pas toujours en complément des solutions américaines")
-    return (f"En France, {ratio(mistral['ratio'])} fois plus de Mistral et {ratio(ovh['ratio'], 0)} fois plus "
-            f"d'OVHcloud qu'en Europe de l'Ouest, {tail}")
+    tail = ("mostly alongside American solutions" if most
+            else "not always alongside American solutions")
+    return (f"In France, {ratio(mistral['ratio'])} times more Mistral and {ratio(ovh['ratio'], 0)} times more "
+            f"OVHcloud than in Western Europe, {tail}")
 
 
 def summary_lines(df: pd.DataFrame) -> list[str]:
@@ -137,9 +136,9 @@ def summary_lines(df: pd.DataFrame) -> list[str]:
     for name in ("Mistral AI", "OVHcloud"):
         g, t = gap.loc[name], together.loc[name]
         lines.append(
-            f"**{name}** : {pct(g['share_fr'], 1)} des répondants en France (n = {g['n_fr']}) contre "
-            f"{pct(g['share_eo'], 1)} en Europe de l'Ouest (n = {g['n_eo']}) ; {pct(t['share_with_us'])} de ses "
-            f"utilisateurs français utilisent aussi une solution américaine ({t['n_with_us']} sur {t['n_users']})."
+            f"**{name}**: {pct(g['share_fr'], 1)} of respondents in France (n = {g['n_fr']:,}) against "
+            f"{pct(g['share_eo'], 1)} in Western Europe (n = {g['n_eo']:,}); {pct(t['share_with_us'])} of its "
+            f"users in France also use an American solution ({t['n_with_us']} of {t['n_users']})."
         )
     return lines
 

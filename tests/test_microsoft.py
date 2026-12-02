@@ -6,7 +6,7 @@ from so_app.population import FRANCE, WESTERN_EUROPE
 
 
 def test_usage_counts_exact_labels_and_distinguishes_zero_from_no_answers():
-    family = FAMILIES["Technologies web"]
+    family = FAMILIES["Web technologies"]
     survey = pd.DataFrame({
         "Zone": [FRANCE] * 4 + [WESTERN_EUROPE],
         family.columns[2025]: ["ASP.NET", " ASP.NET Core ; Django;Django", "HTMX", " ", None],
@@ -22,7 +22,7 @@ def test_usage_counts_exact_labels_and_distinguishes_zero_from_no_answers():
 
 
 def test_co_usage_partitions_all_respondents_who_answered_the_question():
-    family = FAMILIES["Bases de données"]
+    family = FAMILIES["Databases"]
     survey = pd.DataFrame({
         "Zone": [FRANCE] * 5 + [WESTERN_EUROPE],
         family.columns[2026]: [
@@ -34,15 +34,15 @@ def test_co_usage_partitions_all_respondents_who_answered_the_question():
     shares = co_usage_shares(survey, family, "PostgreSQL", 2026).set_index(["Zone", "option"])
 
     assert shares.loc[FRANCE, "n_selecting"].to_dict() == {
-        "Les deux": 1, "Microsoft SQL Server uniquement": 1, "PostgreSQL uniquement": 1, "Aucun des deux": 1,
+        "Both": 1, "Microsoft SQL Server only": 1, "PostgreSQL only": 1, "Neither": 1,
     }
     assert shares.loc[FRANCE, "n_answered"].eq(4).all()
     assert shares.loc[FRANCE, "share"].sum() == 1
-    assert shares.loc[(WESTERN_EUROPE, "PostgreSQL uniquement"), "share"] == 1
+    assert shares.loc[(WESTERN_EUROPE, "PostgreSQL only"), "share"] == 1
 
 
 def test_experience_filter_includes_unknown_experience_until_a_band_is_selected():
-    survey = pd.DataFrame({"ExperienceBand": ["0-2 ans", "6-10 ans", None]})
+    survey = pd.DataFrame({"ExperienceBand": ["0-2 years", "6-10 years", None]})
 
     assert len(filter_experience(survey, [])) == 3
-    assert filter_experience(survey, ["6-10 ans"]).index.tolist() == [1]
+    assert filter_experience(survey, ["6-10 years"]).index.tolist() == [1]

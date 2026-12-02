@@ -18,6 +18,8 @@ USED = "AICodeAgentHaveWorkedWith"  # "Have you used ... in the past year?"
 WANTED = "AICodeAgentWantToUseNext6Months"  # "Do you want to use ... in the next 6 months?"
 AI_SELECT = "AISelect"  # "Do you currently use AI tools or AI agents in your role at work?"
 CODING_AGENT_ANSWER = "AI coding assistants or coding agents"
+USED_LABEL = "Used in the past year"
+WANTED_LABEL = "Wanted for the next 6 months"
 
 FRENCH_AGENT = "Mistral Vibe"
 # Agents shown by default: the French one and the four most used in France and Western Europe.
@@ -28,34 +30,34 @@ FOCUS_AGENTS = ["Mistral Vibe", "Claude Code", "GitHub Copilot", "OpenAI Codex",
 # ---------------------------------------------------------------------------
 
 ROLE_GROUPS = {
-    "Developer, full-stack": "Développeur full-stack",
-    "Developer, back-end": "Développeur back-end",
-    "Developer, front-end": "Développeur front-end",
-    "Architect, software or solutions": "Architecte",
-    "Student": "Étudiant",
+    "Developer, full-stack": "Full-stack developer",
+    "Developer, back-end": "Back-end developer",
+    "Developer, front-end": "Front-end developer",
+    "Architect, software or solutions": "Architect",
+    "Student": "Student",
 }
-OTHER_ROLE = "Autres métiers"
+OTHER_ROLE = "Other roles"
 
 EMPLOYMENT_GROUPS = {
-    "Employed": "Salarié",
-    "Independent contractor, freelancer, or self-employed": "Indépendant",
-    "Student": "Étudiant",
+    "Employed": "Employed",
+    "Independent contractor, freelancer, or self-employed": "Freelancer",
+    "Student": "Student",
 }
-OTHER_EMPLOYMENT = "Autre situation"
+OTHER_EMPLOYMENT = "Other status"
 
 ORG_SIZE_GROUPS = population.ORG_SIZE_GROUPS
 ORG_SIZE_ORDER = population.ORG_SIZE_ORDER
 
 SEGMENTS = {
-    "ExperienceBand": "Expérience professionnelle",
-    "RoleGroup": "Métier",
-    "EmploymentGroup": "Situation",
-    "OrgSizeGroup": "Taille de l'organisation",
+    "ExperienceBand": "Professional experience",
+    "RoleGroup": "Role",
+    "EmploymentGroup": "Employment status",
+    "OrgSizeGroup": "Organisation size",
 }
 
 
 def add_profile_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """Return a copy with RoleGroup, EmploymentGroup and OrgSizeGroup (French labels, few groups)."""
+    """Return a copy with RoleGroup, EmploymentGroup and OrgSizeGroup (display labels, few groups)."""
     out = df.copy()
     out["RoleGroup"] = out["Role"].map(ROLE_GROUPS).where(out["Role"].notna())
     out.loc[out["Role"].notna() & out["RoleGroup"].isna(), "RoleGroup"] = OTHER_ROLE
@@ -94,17 +96,17 @@ def describe_filters(
     employment: list[str] | None = None,
     org_sizes: list[str] | None = None,
 ) -> str:
-    """Short French description of the active filters, for the population caption."""
+    """Short description of the active filters, for the population caption."""
     parts = []
     for label, values in (
-        ("expérience", experience),
-        ("métier", roles),
-        ("situation", employment),
+        ("experience", experience),
+        ("role", roles),
+        ("status", employment),
         ("organisation", org_sizes),
     ):
         if values:
-            parts.append(f"{label} : {', '.join(values)}")
-    return " ; ".join(parts)
+            parts.append(f"{label}: {', '.join(values)}")
+    return "; ".join(parts)
 
 
 # ---------------------------------------------------------------------------
@@ -160,7 +162,7 @@ def france_vs_europe(df: pd.DataFrame, agent: str = FRENCH_AGENT) -> pd.DataFram
     table = usage_and_intent(df, agents=[agent]).set_index("Zone").reindex(population.ZONES)
     fr, eo = table.loc[population.FRANCE], table.loc[population.WESTERN_EUROPE]
     rows = []
-    for measure, label in (("used", "Utilisé l'an dernier"), ("wanted", "Voulu pour les 6 prochains mois")):
+    for measure, label in (("used", USED_LABEL), ("wanted", WANTED_LABEL)):
         share_fr, share_eo = fr[f"{measure}_share"], eo[f"{measure}_share"]
         rows.append(
             {
@@ -222,7 +224,7 @@ def agents_per_user(df: pd.DataFrame, agent: str = FRENCH_AGENT) -> pd.DataFrame
     users = df[df[USED].notna()].copy()
     users["n_agents"] = multiselect.count_options(users[USED])
     users["group"] = multiselect.has_option(users[USED], agent).map(
-        {True: f"Utilisateurs de {agent}", False: "Autres utilisateurs d'agents"}
+        {True: f"{agent} users", False: "Other agent users"}
     )
     out = users.groupby(["Zone", "group"]).agg(
         n=("n_agents", "size"),
@@ -243,10 +245,10 @@ def agents_count_distribution(
     users = df[(df["Zone"] == zone) & df[USED].notna()].copy()
     users["n_agents"] = multiselect.count_options(users[USED]).clip(upper=5)
     users["group"] = multiselect.has_option(users[USED], agent).map(
-        {True: f"Utilisateurs de {agent}", False: "Autres utilisateurs d'agents"}
+        {True: f"{agent} users", False: "Other agent users"}
     )
     table = pd.crosstab(users["n_agents"], users["group"], normalize="columns")
-    table.index = [f"{int(i)}" if i < 5 else "5 et plus" for i in table.index]
+    table.index = [f"{int(i)}" if i < 5 else "5 or more" for i in table.index]
     counts = users["group"].value_counts()
     return table, counts
 

@@ -55,7 +55,7 @@ Chaque membre inscrit son nom (pseudo GitHub) et sa branche en face de l'axe qu'
 | 6. Qui choisit les solutions françaises ? | Alban121 | axe/qui-choisit-solutions-francaises-Alban121 |
 
 L'axe 4 compare les langages, les bases de données et les technologies web utilisés en France et en Europe de
-l'Ouest. Dans le menu Streamlit, **Microsoft et logiciels libres** donne accès aux usages 2026, aux co-usages de
+l'Ouest. Dans le menu Streamlit, **Axis 4 · Microsoft and open source** donne accès aux usages 2026, aux co-usages de
 deux outils et à la comparaison avec 2025. Les filtres portent sur la famille de technologies et l'expérience
 professionnelle. [Décision 0013](Decisions/0013-axe4-microsoft-logiciels-libres.md) ·
 [Harmonisation](docs/HARMONISATION.md#axe-4--écosystème-microsoft-et-logiciels-libres) ·
@@ -78,7 +78,7 @@ Détail des fichiers, du flux des données et du cache dans [`docs/ARCHITECTURE.
 
 ```text
 .
-├── app.py                  # Tableau de bord principal (page d'accueil Streamlit)
+├── app.py                  # Point d'entrée : menu (st.navigation) et tableau de bord (accueil)
 ├── pages/                  # Une page Streamlit par axe d'analyse
 ├── so_app/                 # Logique d'analyse, sans Streamlit
 │   ├── data.py             #   chargement des enquêtes

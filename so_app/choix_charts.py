@@ -20,7 +20,7 @@ from matplotlib.patches import Patch
 from so_app import choix, population
 from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT, TEXT, pct
 
-SOURCE = "Source : Stack Overflow Developer Survey 2026, questions LLMHaveWorkedWith, CloudPlatHaveWorkedWith, " \
+SOURCE = "Source: Stack Overflow Developer Survey 2026, questions LLMHaveWorkedWith, CloudPlatHaveWorkedWith, " \
          "AICodeAgentHaveWorkedWith."
 
 
@@ -36,7 +36,7 @@ def _finish(fig: plt.Figure, ax: plt.Axes, source_text: str, fragile: bool) -> p
     ax.tick_params(length=0)
     note = f"{SOURCE} {source_text}"
     if fragile:
-        note += f" Barres hachurées : moins de {population.MIN_N} répondants, chiffre fragile."
+        note += f" Hatched bars: fewer than {population.MIN_N} respondents, fragile figure."
     fig.text(0.01, 0.005, textwrap.fill(note, 120), fontsize=8, color="#777777", ha="left", va="bottom")
     fig.tight_layout(rect=(0, 0.09, 1, 1))
     return fig
@@ -44,22 +44,22 @@ def _finish(fig: plt.Figure, ax: plt.Axes, source_text: str, fragile: bool) -> p
 
 def _denominator(indicator: str) -> str:
     if indicator == choix.ANY_FRENCH:
-        return ("« Au moins une solution française » : Mistral AI, OVHcloud, Scaleway ou Mistral Vibe. "
-                "Dénominateur : répondants du groupe ayant répondu à au moins une des trois questions.")
-    return f"Dénominateur : répondants du groupe ayant répondu à la question où {indicator} est proposé."
+        return ("\"At least one French solution\": Mistral AI, OVHcloud, Scaleway or Mistral Vibe. "
+                "Denominator: respondents of the group who answered at least one of the three questions.")
+    return f"Denominator: respondents of the group who answered the question where {indicator} is listed."
 
 
 def group_title(table: pd.DataFrame, indicator: str) -> str:
     """Title of figure 1, computed from the data: the French group that uses the solution most."""
     fr = table[(table["Zone"] == population.FRANCE) & table["reliable"]]
-    what = "une solution française" if indicator == choix.ANY_FRENCH else indicator
+    what = "a French solution" if indicator == choix.ANY_FRENCH else indicator
     if len(fr) < 2:
-        return f"{what} : trop peu de répondants en France pour comparer les groupes"
+        return f"{what}: too few respondents in France to compare groups"
     top, low = fr.loc[fr["share"].idxmax()], fr.loc[fr["share"].idxmin()]
     if choix.intervals_apart(top, low):
-        return (f"En France, {pct(top['share'])} des «\u00a0{top['group']}\u00a0» utilisent {what}, "
-                f"contre {pct(low['share'])} des «\u00a0{low['group']}\u00a0»")
-    return f"En France, pas d'écart net entre les groupes : de {pct(low['share'])} à {pct(top['share'])} utilisent {what}"
+        return (f"In France, {pct(top['share'])} of \"{top['group']}\" use {what}, "
+                f"against {pct(low['share'])} of \"{low['group']}\"")
+    return f"In France, no clear gap between groups: {pct(low['share'])} to {pct(top['share'])} use {what}"
 
 
 def fig_share_by_group(table: pd.DataFrame, dimension: str, indicator: str) -> plt.Figure:
@@ -86,16 +86,16 @@ def fig_share_by_group(table: pd.DataFrame, dimension: str, indicator: str) -> p
     _title(ax, group_title(table, indicator))
     ax.legend(handles=[Patch(color=HIGHLIGHT), Patch(color=CONTEXT_DARK)], labels=list(population.ZONES),
               frameon=False, loc="lower right")
-    return _finish(fig, ax, f"Découpage : {dimension.lower()} (profil inconnu exclu). {_denominator(indicator)}",
+    return _finish(fig, ax, f"Breakdown: {dimension.lower()} (unknown profile excluded). {_denominator(indicator)}",
                    fragile)
 
 
 def solutions_title(table: pd.DataFrame, zone: str) -> str:
     reliable = table[table["reliable"]]
     if reliable.empty:
-        return f"Trop peu de répondants ({zone}) pour comparer les solutions"
+        return f"Too few respondents ({zone}) to compare the solutions"
     top = reliable.loc[reliable["share"].idxmax()]
-    return f"{zone} : la part la plus forte est {top['solution']} chez les «\u00a0{top['group']}\u00a0» ({pct(top['share'])})"
+    return f"{zone}: the highest share is {top['solution']} among \"{top['group']}\" ({pct(top['share'])})"
 
 
 def fig_solutions_by_group(table: pd.DataFrame, dimension: str, zone: str) -> plt.Figure:
@@ -123,10 +123,10 @@ def fig_solutions_by_group(table: pd.DataFrame, dimension: str, zone: str) -> pl
         ax.tick_params(length=0)
     axes[0].set_yticks(range(len(groups)), [_wrap(g) for g in groups[::-1]])
     fig.suptitle(textwrap.fill(solutions_title(table, zone), 80), x=0.01, ha="left", fontweight="bold", fontsize=12)
-    note = (f"{SOURCE} Répondants ({zone}), découpage : {dimension.lower()}. Chaque solution a son dénominateur : "
-            "répondants du groupe ayant répondu à la question où elle est proposée.")
+    note = (f"{SOURCE} Respondents ({zone}), breakdown: {dimension.lower()}. Each solution has its own "
+            "denominator: respondents of the group who answered the question where it is listed.")
     if fragile:
-        note += f" Barres hachurées : moins de {population.MIN_N} répondants, chiffre fragile."
+        note += f" Hatched bars: fewer than {population.MIN_N} respondents, fragile figure."
     fig.text(0.01, 0.005, textwrap.fill(note, 130), fontsize=8, color="#777777", ha="left", va="bottom")
     fig.tight_layout(rect=(0, 0.1, 1, 0.93))
     return fig

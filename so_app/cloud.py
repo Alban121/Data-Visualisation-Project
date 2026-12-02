@@ -41,26 +41,13 @@ ZONE_LABELS_EN = {
     population.WESTERN_EUROPE: "Western Europe",
 }
 
-EXPERIENCE_LABELS_EN = {
-    "0-2 ans": "0–2 yrs",
-    "3-5 ans": "3–5 yrs",
-    "6-10 ans": "6–10 yrs",
-    "11-20 ans": "11–20 yrs",
-    "21 ans et plus": "21+ yrs",
-}
+# Compact display of the shared experience bands (heatmap columns), same order as population.EXPERIENCE_LABELS.
 EXPERIENCE_ORDER_EN = ["0–2 yrs", "3–5 yrs", "6–10 yrs", "11–20 yrs", "21+ yrs"]
+EXPERIENCE_LABELS_EN = dict(zip(population.EXPERIENCE_LABELS, EXPERIENCE_ORDER_EN))
 
-ORG_SIZE_GROUPS = {
-    "Just me - I am a freelancer, sole proprietor, etc.": "Freelance / Solo",
-    "Less than 20 employees": "< 100 employees",
-    "20 to 99 employees": "< 100 employees",
-    "100 to 499 employees": "100–999 employees",
-    "500 to 999 employees": "100–999 employees",
-    "1,000 to 4,999 employees": "1,000+ employees",
-    "5,000 to 9,999 employees": "1,000+ employees",
-    "10,000 or more employees": "1,000+ employees",
-}
-ORG_SIZE_ORDER = ["Freelance / Solo", "< 100 employees", "100–999 employees", "1,000+ employees"]
+# Organisation size: the four shared groups of the base (decision 0014).
+ORG_SIZE_GROUPS = population.ORG_SIZE_GROUPS
+ORG_SIZE_ORDER = population.ORG_SIZE_ORDER
 
 ROLE_GROUPS = {
     "Developer, full-stack": "Full-stack developer",
