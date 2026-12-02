@@ -32,18 +32,18 @@ def survey():
 
 
 def test_profile_columns(survey):
-    assert survey["RoleGroup"].tolist()[:4] == ["Développeur full-stack", "Développeur back-end", "Étudiant",
-                                                "Développeur full-stack"]
+    assert survey["RoleGroup"].tolist()[:4] == ["Full-stack developer", "Back-end developer", "Student",
+                                                "Full-stack developer"]
     assert pd.isna(survey["RoleGroup"].iloc[4])
     assert survey["RoleGroup"].iloc[6] == agents.OTHER_ROLE
-    assert survey["OrgSizeGroup"].astype(object).iloc[0] == "Moins de 100 salariés"
+    assert survey["OrgSizeGroup"].astype(object).iloc[0] == "Fewer than 100 employees"
 
 
 def test_filters(survey):
     assert len(agents.filter_respondents(survey)) == 7
-    assert len(agents.filter_respondents(survey, roles=["Développeur full-stack"])) == 2
-    assert len(agents.filter_respondents(survey, experience=["0-2 ans", "3-5 ans"])) == 3
-    assert agents.describe_filters(roles=["Étudiant"]) == "métier : Étudiant"
+    assert len(agents.filter_respondents(survey, roles=["Full-stack developer"])) == 2
+    assert len(agents.filter_respondents(survey, experience=["0-2 years", "3-5 years"])) == 3
+    assert agents.describe_filters(roles=["Student"]) == "role: Student"
 
 
 def test_adoption_uses_respondents_who_answered(survey):
@@ -64,8 +64,8 @@ def test_usage_and_intent_denominators(survey):
 
 def test_france_vs_europe(survey):
     table = agents.france_vs_europe(survey).set_index("measure")
-    assert table.loc["Utilisé l'an dernier", "share_france"] == 0.5
-    assert pd.isna(table.loc["Utilisé l'an dernier", "ratio"])  # Western Europe share is 0
+    assert table.loc[agents.USED_LABEL, "share_france"] == 0.5
+    assert pd.isna(table.loc[agents.USED_LABEL, "ratio"])  # Western Europe share is 0
 
 
 def test_retention_excludes_users_without_wish(survey):
@@ -80,7 +80,7 @@ def test_retention_excludes_users_without_wish(survey):
 
 def test_agents_per_user(survey):
     table = agents.agents_per_user(survey).set_index(["Zone", "group"])
-    vibe = table.loc[(population.FRANCE, f"Utilisateurs de {V}")]
+    vibe = table.loc[(population.FRANCE, f"{V} users")]
     assert vibe["n"] == 2 and vibe["mean_agents"] == 1.5 and vibe["share_single"] == 0.5
 
 
@@ -92,8 +92,8 @@ def test_companions(survey):
 
 def test_share_by_segment(survey):
     table = agents.share_by_segment(survey, "RoleGroup").set_index(["Zone", "segment"])
-    assert table.loc[(population.FRANCE, "Développeur full-stack"), "share"] == 0.5
-    assert table.loc[(population.FRANCE, "Développeur back-end"), "n_answered"] == 1
+    assert table.loc[(population.FRANCE, "Full-stack developer"), "share"] == 0.5
+    assert table.loc[(population.FRANCE, "Back-end developer"), "n_answered"] == 1
 
 
 def test_wilson_interval_contains_share():
@@ -115,8 +115,8 @@ def test_figures_build_on_small_data(survey, make):
     plt.close(fig)
 
 
-def test_pct_is_french():
-    assert agents_charts.pct(0.123, 1) == "12,3 %"
+def test_pct_is_english():
+    assert agents_charts.pct(0.123, 1) == "12.3%"
 
 
 def test_gap_title_only_states_a_ratio_when_intervals_do_not_overlap():
@@ -125,6 +125,6 @@ def test_gap_title_only_states_a_ratio_when_intervals_do_not_overlap():
             {"n_used": [k_fr, k_eo], "n_used_answered": [n_fr, n_eo], "used_share": [k_fr / n_fr, k_eo / n_eo]},
             index=[population.FRANCE, population.WESTERN_EUROPE],
         )
-    assert "2,9 fois plus" in agents_charts.gap_title(usage(50, 418, 135, 3311), V)
-    assert "pas d'écart net" in agents_charts.gap_title(usage(2, 20, 30, 300), V)
-    assert "fois moins" in agents_charts.gap_title(usage(72, 418, 837, 3311), V)
+    assert "2.9 times more" in agents_charts.gap_title(usage(50, 418, 135, 3311), V)
+    assert "no clear gap" in agents_charts.gap_title(usage(2, 20, 30, 300), V)
+    assert "times less" in agents_charts.gap_title(usage(72, 418, 837, 3311), V)
