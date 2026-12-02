@@ -23,15 +23,15 @@ class Family:
 
 
 FAMILIES = {
-    "Bases de données": Family(
+    "Databases": Family(
         {2025: "DatabaseHaveWorkedWith", 2026: "DatabasesHaveWorkedWith"},
         "Microsoft SQL Server", ("PostgreSQL", "MariaDB"),
     ),
-    "Langages": Family(
+    "Languages": Family(
         {2025: "LanguageHaveWorkedWith", 2026: "LanguagesHaveWorkedWith"},
         "C#", ("Python", "PHP"),
     ),
-    "Technologies web": Family(
+    "Web technologies": Family(
         {2025: "WebframeHaveWorkedWith", 2026: "WebFrameworkHaveWorkedWith"},
         "ASP.NET Core", ("Django", "FastAPI", "Laravel"),
     ),
@@ -80,10 +80,10 @@ def co_usage_shares(survey: pd.DataFrame, family: Family, alternative: str, year
         microsoft = answers.index.isin(selected[selected.eq(family.microsoft)].index)
         other = answers.index.isin(selected[selected.eq(alternative)].index)
         counts = {
-            "Les deux": int((microsoft & other).sum()),
-            f"{family.microsoft} uniquement": int((microsoft & ~other).sum()),
-            f"{alternative} uniquement": int((~microsoft & other).sum()),
-            "Aucun des deux": int((~microsoft & ~other).sum()),
+            "Both": int((microsoft & other).sum()),
+            f"{family.microsoft} only": int((microsoft & ~other).sum()),
+            f"{alternative} only": int((~microsoft & other).sum()),
+            "Neither": int((~microsoft & ~other).sum()),
         }
         frames.append(_summarize(counts, zone, year, len(answers)))
     return pd.concat(frames, ignore_index=True)
