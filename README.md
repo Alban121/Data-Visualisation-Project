@@ -14,9 +14,6 @@ s'approprier un jeu de données réel, choisir un angle et un commanditaire, pui
 Le sujet original (en anglais) est dans [`docs/Final_Project_Stack_Overflow.pdf`](docs/Final_Project_Stack_Overflow.pdf),
 et résumé en français dans [`docs/sujet.md`](docs/sujet.md).
 
-Nouveau sur Git, GitHub ou les agents IA ? Commence par le guide
-[Utilisation des agents IA dans GitHub](docs/utilisation-agents-ia-github.md).
-
 - **Thème** : Technologies
 - **Commanditaire** : la DINUM (direction interministérielle du numérique)
 - **Question du commanditaire** : « Les développeurs en France sont-ils prêts à adopter des solutions françaises, et
