@@ -141,3 +141,16 @@ Principe clé du sujet : **l'analyse est séparée de l'interface**. Les pages S
 
 Les fichiers sont stockés avec Git LFS : `get_data.py` doit passer par `media.githubusercontent.com`, pas par le lien
 « raw ». Les données ne sont jamais commitées dans ce dépôt.
+
+## Utilisation de l'IA dans le projet
+
+Le groupe a utilisé des agents IA (Claude, Copilot…) comme outils d'appui, pour trois usages :
+
+- **Tenir le dépôt GitHub proprement** : structure des dossiers, branches, messages de commit, pull requests,
+  documentation et fiches de décision mises en forme.
+- **Aider à coder** : écriture et relecture du code Python et Streamlit, et des tests.
+- **Explorer les données** : premières requêtes et vérifications de chiffres sur les enquêtes.
+
+Les choix ont été faits par les membres du groupe : thème, commanditaire, message, axes d'analyse, populations
+comparées et interprétation des résultats. Ils sont tracés dans [`Decisions/`](Decisions/README.md), et les règles
+données aux agents sont dans [`AGENTS.md`](AGENTS.md).
