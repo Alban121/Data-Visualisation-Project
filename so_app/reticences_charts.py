@@ -20,7 +20,7 @@ from matplotlib.patches import Patch
 from so_app import population, reticences
 from so_app.style import CONTEXT, CONTEXT_DARK, HIGHLIGHT, TEXT, pct  # noqa: F401  (shared look, re-exported)
 
-SOURCE = "Source : Stack Overflow Developer Survey 2026, question AIAvoid."
+SOURCE = "Source: Stack Overflow Developer Survey 2026, question AIAvoid."
 
 plt.rcParams.update(
     {
@@ -52,7 +52,7 @@ def _finish(fig: plt.Figure, ax: plt.Axes, source_text: str, fragile: bool) -> p
     ax.tick_params(length=0)
     note = f"{SOURCE} {source_text}"
     if fragile:
-        note += f" Barres hachurées : moins de {population.MIN_N} répondants, chiffre fragile."
+        note += f" Hatched bars: fewer than {population.MIN_N} respondents, fragile figure."
     fig.text(0.01, 0.005, textwrap.fill(note, 120), fontsize=8, color="#777777", ha="left", va="bottom")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     return fig
@@ -63,12 +63,12 @@ def reasons_title(shares: pd.DataFrame) -> str:
     rows = shares[shares["reason"] == reticences.NOT_AVOIDING_LABEL].set_index("Zone")["share"]
     fr, eo = rows.get(population.FRANCE), rows.get(population.WESTERN_EUROPE)
     if fr is None or eo is None:
-        return "Raisons d'éviter l'IA au travail"
+        return "Reasons for avoiding AI at work"
     if not reticences.gap_is_clear(shares, reticences.NOT_AVOIDING_LABEL):
-        return f"Pas d'écart net avec l'Europe de l'Ouest : {pct(fr)} n'évitent pas l'IA en France, {pct(eo)} ailleurs"
+        return f"No clear gap with Western Europe: {pct(fr)} do not avoid AI in France, {pct(eo)} elsewhere"
     if fr < eo:
-        return f"En France, seuls {pct(fr)} des répondants n'évitent pas l'IA, contre {pct(eo)} en Europe de l'Ouest"
-    return f"En France, {pct(fr)} des répondants n'évitent pas l'IA, contre seulement {pct(eo)} en Europe de l'Ouest"
+        return f"In France, only {pct(fr)} of respondents do not avoid AI, against {pct(eo)} in Western Europe"
+    return f"In France, {pct(fr)} of respondents do not avoid AI, against only {pct(eo)} in Western Europe"
 
 
 def fig_reasons_by_zone(shares: pd.DataFrame) -> plt.Figure:
@@ -95,8 +95,8 @@ def fig_reasons_by_zone(shares: pd.DataFrame) -> plt.Figure:
     labels = [f"{z} (n = {int(n.get(z, 0)):,})".replace(",", " ") for z in population.ZONES]
     ax.legend(handles=[Patch(color=HIGHLIGHT), Patch(color=CONTEXT_DARK)], labels=labels, frameon=False,
               loc="lower right")
-    return _finish(fig, ax, "Une seule réponse par répondant : les parts de chaque zone font 100 %. "
-                            "Dénominateur : répondants de la zone ayant répondu à la question.", fragile)
+    return _finish(fig, ax, "One answer per respondent: the shares of each zone add up to 100%. "
+                            "Denominator: respondents of the zone who answered the question.", fragile)
 
 
 def share_using_among_avoiding(table: pd.DataFrame) -> tuple[float, int]:
@@ -109,10 +109,10 @@ def share_using_among_avoiding(table: pd.DataFrame) -> tuple[float, int]:
 def ai_use_title(table: pd.DataFrame, zone: str) -> str:
     share, n = share_using_among_avoiding(table)
     if n == 0:
-        return "Personne ne cite de réticence avec ces filtres"
+        return "Nobody cites a reluctance with these filters"
     if share >= 0.5:
-        return f"{pct(share)} de ceux qui citent une réticence utilisent quand même l'IA ({zone})"
-    return f"La majorité de ceux qui citent une réticence n'utilisent pas l'IA : {pct(1 - share)} ({zone})"
+        return f"{pct(share)} of those who cite a reluctance still use AI ({zone})"
+    return f"Most of those who cite a reluctance do not use AI: {pct(1 - share)} ({zone})"
 
 
 def fig_ai_use_by_reason(table: pd.DataFrame, zone: str) -> plt.Figure:
@@ -132,16 +132,16 @@ def fig_ai_use_by_reason(table: pd.DataFrame, zone: str) -> plt.Figure:
     ax.set_xticks([])
     ax.set_xlim(0, 1.15)
     _title(ax, ai_use_title(table, zone))
-    return _finish(fig, ax, f"Part des répondants ({zone}) qui déclarent utiliser au moins un outil d'IA (question "
-                            "AISelect). Dénominateur : répondants ayant répondu à AIAvoid et à AISelect.", fragile)
+    return _finish(fig, ax, f"Share of respondents ({zone}) who report using at least one AI tool (question "
+                            "AISelect). Denominator: respondents who answered AIAvoid and AISelect.", fragile)
 
 
 def profile_title(table: pd.DataFrame, reason: str) -> str:
     reliable = table[table["reliable"]]
     if len(reliable) < 2:
-        return f"« {reason} » : trop peu de répondants pour comparer les groupes"
+        return f"\"{reason}\": too few respondents to compare the groups"
     low, high = reliable.loc[reliable["share"].idxmin()], reliable.loc[reliable["share"].idxmax()]
-    return f"« {reason} » : de {pct(low['share'])} ({low['group']}) à {pct(high['share'])} ({high['group']})"
+    return f"\"{reason}\": from {pct(low['share'])} ({low['group']}) to {pct(high['share'])} ({high['group']})"
 
 
 def fig_reason_by_profile(table: pd.DataFrame, reason: str, dimension: str, zone: str) -> plt.Figure:
@@ -160,5 +160,5 @@ def fig_reason_by_profile(table: pd.DataFrame, reason: str, dimension: str, zone
     ax.set_yticks([])
     ax.set_ylim(0, max(0.1, table["share"].max() * 1.3) if len(table) else 1)
     _title(ax, profile_title(table, reason))
-    return _finish(fig, ax, f"{dimension}, répondants ({zone}). Dénominateur : répondants du groupe ayant répondu à "
-                            "AIAvoid ; profil inconnu exclu.", fragile)
+    return _finish(fig, ax, f"{dimension}, respondents ({zone}). Denominator: respondents of the group who answered "
+                            "AIAvoid; unknown profile excluded.", fragile)

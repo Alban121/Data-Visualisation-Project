@@ -28,13 +28,13 @@ NOT_AVOIDING = "I do not avoid using AI at work or school"
 
 # Published answer -> label shown in the app, in display order (not avoiding first, then the reasons).
 REASON_LABELS = {
-    NOT_AVOIDING: "N'évite pas l'IA",
-    "Concern over losing job skills or training an AI to replace you": "Peur de perdre ses compétences ou d'être remplacé",
-    "Moral or ethical concerns": "Raisons morales ou éthiques",
-    "Environmental concerns": "Raisons environnementales",
-    "Issues with privacy or security": "Confidentialité ou sécurité",
-    "Difficulty or lack of training": "Difficulté ou manque de formation",
-    "Other, please specify:": "Autre raison",
+    NOT_AVOIDING: "Does not avoid AI",
+    "Concern over losing job skills or training an AI to replace you": "Fear of losing skills or being replaced",
+    "Moral or ethical concerns": "Moral or ethical reasons",
+    "Environmental concerns": "Environmental reasons",
+    "Issues with privacy or security": "Privacy or security",
+    "Difficulty or lack of training": "Difficulty or lack of training",
+    "Other, please specify:": "Other reason",
 }
 REASONS = tuple(REASON_LABELS.values())
 NOT_AVOIDING_LABEL = REASON_LABELS[NOT_AVOIDING]
@@ -45,69 +45,69 @@ AVOIDING_REASONS = REASONS[1:]  # every answer except "does not avoid"
 # sizes): they are grouped so that most groups stay above population.MIN_N.
 
 EMPLOYMENT_GROUPS = {
-    "Employed": "Salarié",
-    "Independent contractor, freelancer, or self-employed": "Indépendant",
-    "Student": "Étudiant",
+    "Employed": "Employed",
+    "Independent contractor, freelancer, or self-employed": "Freelancer",
+    "Student": "Student",
 }
-EMPLOYMENT_ORDER = ["Salarié", "Indépendant", "Étudiant", "Autre"]
+EMPLOYMENT_ORDER = ["Employed", "Freelancer", "Student", "Other"]
 
 AGE_GROUPS = {
-    "Under 18 years old": "Moins de 25 ans",
-    "18-24 years old": "Moins de 25 ans",
-    "25-34 years old": "25-34 ans",
-    "35-44 years old": "35-44 ans",
-    "45-54 years old": "45 ans et plus",
-    "55-64 years old": "45 ans et plus",
-    "65 years or older": "45 ans et plus",
+    "Under 18 years old": "Under 25",
+    "18-24 years old": "Under 25",
+    "25-34 years old": "25-34",
+    "35-44 years old": "35-44",
+    "45-54 years old": "45 and over",
+    "55-64 years old": "45 and over",
+    "65 years or older": "45 and over",
 }
-AGE_ORDER = ["Moins de 25 ans", "25-34 ans", "35-44 ans", "45 ans et plus"]
+AGE_ORDER = ["Under 25", "25-34", "35-44", "45 and over"]
 
 ORG_SIZE_GROUPS = population.ORG_SIZE_GROUPS
 ORG_SIZE_ORDER = population.ORG_SIZE_ORDER
 
 ROLE_GROUPS = {
-    "Developer, full-stack": "Développeur full-stack",
-    "Developer, back-end": "Développeur back-end",
-    "Architect, software or solutions": "Architecte",
-    "Data engineer": "Data et IA",
-    "Data scientist": "Data et IA",
-    "AI/ML engineer": "Data et IA",
-    "Data or business analyst": "Data et IA",
-    "Applied scientist": "Data et IA",
-    "Student": "Étudiant, recherche, enseignement",
-    "Academic researcher": "Étudiant, recherche, enseignement",
-    "Educator or instructor": "Étudiant, recherche, enseignement",
-    "Engineering manager": "Management et direction",
-    "Senior executive (C-suite, VP, etc.)": "Management et direction",
-    "Founder or entrepreneur": "Management et direction",
-    "Project manager": "Management et direction",
-    "Product manager": "Management et direction",
+    "Developer, full-stack": "Full-stack developer",
+    "Developer, back-end": "Back-end developer",
+    "Architect, software or solutions": "Architect",
+    "Data engineer": "Data and AI",
+    "Data scientist": "Data and AI",
+    "AI/ML engineer": "Data and AI",
+    "Data or business analyst": "Data and AI",
+    "Applied scientist": "Data and AI",
+    "Student": "Student, research, teaching",
+    "Academic researcher": "Student, research, teaching",
+    "Educator or instructor": "Student, research, teaching",
+    "Engineering manager": "Management",
+    "Senior executive (C-suite, VP, etc.)": "Management",
+    "Founder or entrepreneur": "Management",
+    "Project manager": "Management",
+    "Product manager": "Management",
 }
 ROLE_ORDER = [
-    "Développeur full-stack",
-    "Développeur back-end",
-    "Autre développeur",
-    "Architecte",
-    "Data et IA",
-    "Étudiant, recherche, enseignement",
-    "Management et direction",
-    "Autre métier",
+    "Full-stack developer",
+    "Back-end developer",
+    "Other developer",
+    "Architect",
+    "Data and AI",
+    "Student, research, teaching",
+    "Management",
+    "Other role",
 ]
 
 # Annual compensation converted to USD by Stack Overflow. Values outside this range are not plausible
 # full-time pay (e.g. 61 USD) and are left out of the salary groups (same bounds as the ESN framing).
 COMP_MIN, COMP_MAX = 10_000, 400_000
 COMP_BINS = [COMP_MIN, 40_000, 60_000, 90_000, COMP_MAX]
-COMP_ORDER = ["Moins de 40 k$", "40 à 60 k$", "60 à 90 k$", "90 k$ et plus"]
+COMP_ORDER = ["Under $40k", "$40k to $60k", "$60k to $90k", "$90k and over"]
 
 # Filter / breakdown name shown in the app -> column added by add_profile_columns, with its order.
 PROFILE_DIMENSIONS = {
-    "Expérience professionnelle": ("ExperienceBand", population.EXPERIENCE_LABELS),
-    "Âge": ("AgeGroup", AGE_ORDER),
-    "Statut d'emploi": ("EmploymentGroup", EMPLOYMENT_ORDER),
-    "Taille de l'organisation": ("OrgSizeGroup", ORG_SIZE_ORDER),
-    "Métier": ("RoleGroup", ROLE_ORDER),
-    "Salaire annuel (USD)": ("CompBand", COMP_ORDER),
+    "Professional experience": ("ExperienceBand", population.EXPERIENCE_LABELS),
+    "Age": ("AgeGroup", AGE_ORDER),
+    "Employment status": ("EmploymentGroup", EMPLOYMENT_ORDER),
+    "Organisation size": ("OrgSizeGroup", ORG_SIZE_ORDER),
+    "Role": ("RoleGroup", ROLE_ORDER),
+    "Annual salary (USD)": ("CompBand", COMP_ORDER),
 }
 
 
@@ -117,8 +117,8 @@ def _role_group(role: object) -> object:
     if role in ROLE_GROUPS:
         return ROLE_GROUPS[role]
     if str(role).startswith("Developer, "):
-        return "Autre développeur"
-    return "Autre métier"
+        return "Other developer"
+    return "Other role"
 
 
 def add_profile_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -140,7 +140,7 @@ def add_profile_columns(df: pd.DataFrame) -> pd.DataFrame:
 
     out["AgeGroup"] = out["Age"].map(AGE_GROUPS)
     employment = out["Employment"].map(EMPLOYMENT_GROUPS)
-    out["EmploymentGroup"] = employment.where(employment.notna() | out["Employment"].isna(), "Autre")
+    out["EmploymentGroup"] = employment.where(employment.notna() | out["Employment"].isna(), "Other")
     out["OrgSizeGroup"] = out["OrgSize"].map(ORG_SIZE_GROUPS)
     out["RoleGroup"] = out["Role"].map(_role_group)
     comp = pd.to_numeric(out["ConvertedCompYearly"], errors="coerce")
@@ -172,7 +172,7 @@ def reason_shares(df: pd.DataFrame, by: str = "Zone") -> pd.DataFrame:
 
 
 def gap_is_clear(shares: pd.DataFrame, reason: str) -> bool:
-    """True when the 95 % intervals of France and Western Europe do not overlap for this reason."""
+    """True when the 95% intervals of France and Western Europe do not overlap for this reason."""
     rows = shares[shares["reason"] == reason].set_index("Zone")
     if not {population.FRANCE, population.WESTERN_EUROPE} <= set(rows.index):
         return False
