@@ -8,6 +8,8 @@ Run once after cloning:
 The files are stored with Git LFS in the official archive (StackExchange/Survey on GitHub).
 They must be downloaded from media.githubusercontent.com: the "raw" link only returns a small
 pointer file, not the data. Files already present are not downloaded again.
+
+The app also calls fetch() itself when a survey file is missing (first launch on Streamlit Community Cloud).
 """
 
 from __future__ import annotations
@@ -50,6 +52,29 @@ def download(url: str, target: Path) -> None:
     tmp.replace(target)
 
 
+def fetch(year: int, names: tuple[str, ...] | None = None, *, force: bool = False,
+          data_dir: Path | None = None, log=print) -> list[Path]:
+    """Download the files of one year that are missing (all files, or only names) and return the new ones.
+
+    Used by main() from the command line and by the app (ui/common.py) on its first launch.
+    """
+    data_dir = data_dir or DATA_DIR
+    downloaded = []
+    for local_name, remote_name in FILES[year].items():
+        if names is not None and local_name not in names:
+            continue
+        target = data_dir / str(year) / local_name
+        if target.exists() and not force:
+            log(f"[ok]   {year}/{local_name} already present")
+            continue
+        url = f"{BASE_URL}/{year}/{remote_name}"
+        log(f"[get]  {url}")
+        download(url, target)
+        log(f"[done] {year}/{local_name} ({target.stat().st_size / 1e6:.0f} MB)")
+        downloaded.append(target)
+    return downloaded
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--year", type=int, choices=sorted(FILES), action="append",
@@ -58,16 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     for year in args.year or sorted(FILES, reverse=True):
-        for local_name, remote_name in FILES[year].items():
-            target = DATA_DIR / str(year) / local_name
-            if target.exists() and not args.force:
-                print(f"[ok]   {target.relative_to(DATA_DIR.parent)} already present")
-                continue
-            url = f"{BASE_URL}/{year}/{remote_name}"
-            print(f"[get]  {url}")
-            download(url, target)
-            size_mb = target.stat().st_size / 1e6
-            print(f"[done] {target.relative_to(DATA_DIR.parent)} ({size_mb:.0f} MB)")
+        fetch(year, force=args.force)
     return 0
 
 

@@ -49,13 +49,13 @@ affiche donc « Home » et « Axis N · titre » en anglais, sans renommer les f
 
 | Fonctionnalité | Fichiers | Fonctions principales |
 |---|---|---|
-| Téléchargement des données | `get_data.py` | `download`, `main` |
+| Téléchargement des données | `get_data.py` | `download`, `fetch`, `main` |
 | Chargement | `so_app/data.py` | `load_survey`, `load_schema` |
 | Populations (zones, tranches d'expérience, tailles d'organisation, filtres, seuil) | `so_app/population.py` | `add_zone`, `keep_zones`, `add_experience_band`, `ORG_SIZE_GROUPS`, `filter_by_selections`, `is_reliable`, `Population.caption` |
 | Statistiques partagées | `so_app/stats.py` | `wilson_interval` (intervalle de confiance à 95 %), `intervals_overlap` |
 | Apparence commune des figures | `so_app/style.py` | couleurs `HIGHLIGHT`, `CONTEXT`, `CONTEXT_DARK`, `TEXT` ; formats `pct`, `ratio` |
 | Questions à choix multiples | `so_app/multiselect.py` | `split_options`, `has_option`, `count_options`, `share_selecting` |
-| Cache et éléments communs des pages | `ui/common.py` | `get_survey`, `get_zoned_survey`, `volunteer_note`, `population_caption` |
+| Cache et éléments communs des pages | `ui/common.py` | `ensure_survey_files`, `get_survey`, `get_zoned_survey`, `volunteer_note`, `population_caption` |
 | Tableau de bord principal (message, 2 figures, liens vers les axes) | `app.py`, `so_app/dashboard.py`, `so_app/dashboard_charts.py` | `france_vs_europe`, `alongside_us`, `message`, `summary_lines`, `AXES` ; `fig_france_vs_europe`, `fig_alongside_us` |
 | Tests du socle et du tableau de bord | `tests/test_socle.py`, `tests/test_dashboard.py` | |
 | Axe 4 · Usages, co-usages et comparaison 2025 / 2026 | `so_app/microsoft.py`, `so_app/microsoft_charts.py` | `filter_experience`, `usage_shares`, `co_usage_shares`, `share_bars` |
@@ -67,6 +67,10 @@ Chaque axe ajoute une ligne à ce tableau (voir « Axes » plus bas).
 1. **Téléchargement** (`get_data.py`) : les fichiers de l'archive officielle sont copiés dans `data/<année>/` depuis
    `media.githubusercontent.com` (Git LFS). Un fichier déjà présent n'est pas retéléchargé ; un téléchargement
    interrompu ne laisse pas de fichier partiel (fichier `.part` renommé à la fin).
+   Si un fichier manque quand l'app le lit, `ui.common.get_survey` appelle d'abord `ensure_survey_files(année)`
+   (`@st.cache_resource`), qui télécharge avec `get_data.fetch` les seuls fichiers lus par `so_app.data` (réponses
+   et schéma, sans le PDF 2025). Un échec devient une `FileNotFoundError`, affichée par `missing_data_stop`
+   (décision 0021).
 2. **Lecture** (`load_survey`) : une ligne par répondant, colonnes telles que publiées. `WorkExp` et `YearsCode`
    sont convertis en nombres (une réponse non numérique devient manquante).
 3. **Population** (`keep_zones`) : seuls les répondants de France et d'Europe de l'Ouest sont gardés, avec une
@@ -81,6 +85,7 @@ Chaque axe ajoute une ligne à ce tableau (voir « Axes » plus bas).
 
 | Quoi | Où | Pourquoi |
 |---|---|---|
+| Présence des fichiers d'une année | `ui.common.ensure_survey_files` (`@st.cache_resource`) | Le téléchargement des fichiers manquants n'est tenté qu'une fois par année et par serveur ; un échec n'est pas mis en cache. |
 | Réponses brutes d'une année | `ui.common.get_survey` (`@st.cache_data`) | Les réponses sont lues une fois par année et sélection de colonnes, puis partagées entre pages et utilisateurs. |
 | Réponses France + Europe de l'Ouest avec zone et tranche | `ui.common.get_zoned_survey` (`@st.cache_data`) | Évite de refaire le filtrage à chaque interaction. L'accueil et l'axe 4 demandent les seules colonnes qu'ils utilisent. |
 | Valeurs des filtres de chaque page | `st.session_state`, dans un dictionnaire par axe (ex. `axe2_filters`, `axe6_filters`) | Streamlit oublie l'état d'un widget quand sa page n'est plus affichée : chaque page recopie les valeurs choisies dans ce dictionnaire et s'en sert comme valeurs par défaut, pour les retrouver en revenant. Les clés sont préfixées par l'axe (`axe2_…`) pour ne pas se mélanger. |
@@ -129,4 +134,5 @@ Détail de l'axe 6 : décision [0012](../Decisions/0012-axe6-definitions.md), ex
 
 - Dépendances figées dans `uv.lock` (Python 3.13).
 - Depuis un clone neuf : `uv sync`, `uv run python get_data.py`, `uv run streamlit run app.py` (voir le README).
+  Sans `get_data.py`, l'app télécharge elle-même les enquêtes manquantes au premier lancement (décision 0021).
 - Tests : `uv run pytest`.

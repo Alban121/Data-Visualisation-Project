@@ -5,12 +5,27 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+import get_data
 from so_app import data, population
+
+
+@st.cache_resource(show_spinner="First launch: downloading the survey (about 1 minute)…")
+def ensure_survey_files(year: int) -> None:
+    """Download the answers and schema of one year if they are missing (once per server, decision 0021).
+
+    A failed download is turned into FileNotFoundError, which every page already shows with missing_data_stop.
+    It is not cached, so the next run tries again.
+    """
+    try:
+        get_data.fetch(year, names=data.SURVEY_FILES[year], log=lambda _message: None)
+    except (OSError, RuntimeError) as error:
+        raise FileNotFoundError(f"the {year} survey could not be downloaded ({error})") from error
 
 
 @st.cache_data(show_spinner="Loading the survey…")
 def get_survey(year: int = 2026, columns: tuple[str, ...] | None = None) -> pd.DataFrame:
-    """Survey answers cached per year and requested column set."""
+    """Survey answers cached per year and requested column set, downloaded first if missing."""
+    ensure_survey_files(year)
     return data.load_survey(year, columns=columns)
 
 

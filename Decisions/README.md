@@ -66,3 +66,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0018](0018-axe1-affichage-anglais.md) | Axe 1 : la page s'affiche en anglais | Remplacée par [0019](0019-app-entierement-en-anglais.md) |
 | [0019](0019-app-entierement-en-anglais.md) | Toute l'app est en anglais | Acceptée |
 | [0020](0020-menu-st-navigation.md) | Le menu de l'app est construit avec `st.navigation` (titres en anglais, aucun fichier renommé) | Acceptée |
+| [0021](0021-telechargement-auto-des-donnees.md) | L'app télécharge elle-même les enquêtes manquantes au premier lancement (mise en ligne) | Proposée |
