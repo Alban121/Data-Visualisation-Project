@@ -34,6 +34,10 @@ ses propres groupes de métiers, justifiés dans sa décision.
 d'organisation, format `12.3%`, légende de population, avertissement « volontaires ») sont écrits une seule fois en
 anglais dans `so_app/population.py` et `so_app/style.py`. Les documents du dépôt restent en français.
 
+**Menu : `st.navigation`** (décision 0020). `app.py` est le point d'entrée : il déclare l'accueil (fonction
+`home()`, page par défaut) puis une page par axe, à partir de `so_app/dashboard.AXES` (fichier et titre). Le menu
+affiche donc « Home » et « Axis N · titre » en anglais, sans renommer les fichiers de `pages/`.
+
 **Règle centrale : l'analyse est séparée de l'interface.**
 
 - `so_app/` ne contient **aucun import de Streamlit**. Chaque fonction prend un `DataFrame` et rend un `DataFrame`,
@@ -95,7 +99,7 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 | 5. Réticences envers l'IA (paulfvt) | `pages/5_Reticences_IA.py` | `so_app/reticences.py` | `so_app/reticences_charts.py` | `tests/test_reticences.py` |
 | 6. Qui choisit les solutions françaises ? (Alban121) | `pages/6_Qui_choisit_les_solutions_francaises.py` | `so_app/choix.py` (`filter_respondents` et `wilson_interval` viennent du socle, décision 0014) | `so_app/choix_charts.py` | `tests/test_choix.py` |
 
-Détail de l'axe 1 : décisions [0011](../Decisions/0011-axe1-definitions.md) (indicateurs) et [0018](../Decisions/0018-axe1-affichage-anglais.md) (page en anglais), exploration `notebooks/axe1_ia_generative.ipynb`.
+Détail de l'axe 1 : décisions [0011](../Decisions/0011-axe1-definitions.md) (indicateurs) et [0019](../Decisions/0019-app-entierement-en-anglais.md) (app en anglais, qui remplace la 0018), exploration `notebooks/axe1_ia_generative.ipynb`.
 
 Détail de l'axe 2 : décision [0009](../Decisions/0009-axe2-definitions.md), brief
 [`docs/axes/axe2-agents-de-code.md`](axes/axe2-agents-de-code.md), exploration `notebooks/axe2_agents_de_code.ipynb`.

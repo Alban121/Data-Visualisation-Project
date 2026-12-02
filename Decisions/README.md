@@ -65,3 +65,4 @@ Ce que ça implique pour la suite (contraintes, travail à faire, risques).
 | [0017](0017-question-commanditaire-et-role-des-axes.md) | Question du commanditaire précisée (solutions françaises, intérêt de la DINUM) et rôle des axes 4 et 5 | Acceptée |
 | [0018](0018-axe1-affichage-anglais.md) | Axe 1 : la page s'affiche en anglais | Remplacée par [0019](0019-app-entierement-en-anglais.md) |
 | [0019](0019-app-entierement-en-anglais.md) | Toute l'app est en anglais | Acceptée |
+| [0020](0020-menu-st-navigation.md) | Le menu de l'app est construit avec `st.navigation` (titres en anglais, aucun fichier renommé) | Acceptée |
