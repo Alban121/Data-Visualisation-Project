@@ -91,6 +91,8 @@ Les résultats de calcul ne sont pas mis en cache : sur ~4 000 répondants, ils 
 | 5. Réticences envers l'IA (paulfvt) | `pages/5_Reticences_IA.py` | `so_app/reticences.py` | `so_app/reticences_charts.py` | `tests/test_reticences.py` |
 | 6. Qui choisit les solutions françaises ? (Alban121) | `pages/6_Qui_choisit_les_solutions_francaises.py` | `so_app/choix.py` (`filter_respondents` et `wilson_interval` viennent du socle, décision 0014) | `so_app/choix_charts.py` | `tests/test_choix.py` |
 
+Détail de l'axe 1 : décisions [0011](../Decisions/0011-axe1-definitions.md) (indicateurs) et [0018](../Decisions/0018-axe1-affichage-anglais.md) (page en anglais), exploration `notebooks/axe1_ia_generative.ipynb`.
+
 Détail de l'axe 2 : décision [0009](../Decisions/0009-axe2-definitions.md), brief
 [`docs/axes/axe2-agents-de-code.md`](axes/axe2-agents-de-code.md), exploration `notebooks/axe2_agents_de_code.ipynb`.
 Filtres de l'axe 2 dans `st.session_state` : `axe2_filters` (valeurs choisies, retrouvées en revenant sur la page),
